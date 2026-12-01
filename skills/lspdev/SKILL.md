@@ -278,8 +278,10 @@ severity mapping, and the violation record are in
 | `60` | `incomplete` | Indeterminate: a timeout, or a snapshot that never settled |
 | `70` | `internal` | A bug in lspdev |
 
-No command prints help on stderr and exits `2`; `--help` prints help on stdout
-and exits `0`.
+A command that is missing its target, or names an unknown command or flag, prints
+one `lspdev: <message>` line on stderr, nothing on stdout, and exits `2`.
+`lspdev --help` prints usage and the command list on stdout and exits `0`, and
+so does `--help` on a server command. `version` takes no arguments.
 
 Exit `60` is the one agents get wrong: it means lspdev could not decide, so
 rerun with a longer `--timeout` before changing code. Exit `20` names the rule

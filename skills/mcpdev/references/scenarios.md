@@ -77,6 +77,41 @@ paths and closed-vocabulary fields stay literal. Missing capture paths are
 errors, not empty strings, and unknown references in assertion values fail at
 load like step arguments.
 
+### Typed substitution
+
+A placeholder's position decides the JSON type of the value it produces:
+
+| Position | Result |
+| --- | --- |
+| the whole string, e.g. `"${id}"` | the captured value with its captured type |
+| embedded in a longer string, e.g. `"id-${id}"` | text, always a string |
+| `${variable}` or `${secrets.name}` | a string, in any position |
+
+A numeric capture sends a JSON number, a boolean sends a boolean, `null`
+sends null, and an object or array sends that structure unquoted. Prompt
+arguments, read arguments, URIs, and hook `argv` stay on the string path
+whatever the position.
+
+```yaml
+- id: seed
+  call: {tool: create_item}
+  capture: [{name: id, path: $.result.structured.id}]
+- id: replay
+  call:
+    tool: delete_item
+    arguments:
+      id: "${id}"      # captured 42, so this sends the number 42
+```
+
+A captured whole number keeps every source digit, including values above
+2^53 that `float64` would round (`18014398509481985` stays that value). The
+preserved literal is internal: it does not change the suite format,
+`schema_version` stays `1`, and an existing suite needs no edit. One
+behaviour break comes with it: a whole-token numeric capture sent to a
+string field now sends a number, so the field schema decides whether the
+call succeeds. Embed the placeholder in a longer string when the field must
+receive text.
+
 ## Assertion data model
 
 Every assertion `path` is a JSON Path over the **step response envelope**, not
@@ -121,8 +156,9 @@ one beside `assert` fails at load with `unknown field` (exit `2`).
 
 `equal.value` and `contains.value` accept `${...}` interpolation, so a prior
 capture can be asserted without duplicating its literal (inline `schema` string
-values interpolate too). Prefer `variable:` on `equal` when the whole value is a
-binding.
+values interpolate too). An interpolated whole-value `equal.value` keeps the
+captured type, so `value: "${count}"` against a captured integer compares as a
+number. Prefer `variable:` on `equal` when the whole value is a binding.
 
 ```yaml
         assert:

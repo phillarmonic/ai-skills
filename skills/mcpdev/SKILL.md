@@ -26,7 +26,7 @@ mcpdev --format json version
 ```
 
 Install if needed: `go install github.com/phillarmonic/mcpdev/cmd/mcpdev@latest`
-(Go 1.27). Pin `@v0.1.1` when a pipeline needs a fixed snapshot schema and
+(Go 1.27). Pin `@v0.2.0` when a pipeline needs a fixed snapshot schema and
 protocol matrix. Release archives and identity rules:
 <https://phillarmonic.github.io/mcpdev/reference/installation/>
 
@@ -72,7 +72,7 @@ are separate.
 ```yaml
 - uses: phillarmonic/setup-mcpdev@v1
   with:
-    version: 'v0.1.1'   # default: latest; also accepts v0 or v0.1
+    version: 'v0.2.0'   # default: latest; also accepts v0 or v0.2
 - run: mcpdev version
 ```
 

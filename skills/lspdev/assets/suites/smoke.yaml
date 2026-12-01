@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://phillarmonic.github.io/lspdev/schemas/suite.v1.json
+schema_version: 1
+name: server-smoke
+description: >-
+  Copyable smoke suite. Replace the target, the language, and the marker names
+  with your server's. Every assertion reads the step's own result.
+target:
+  # Exactly one of command / tcp / profile. command is an argv array, never a
+  # shell line. Point at a small fixture workspace when the server indexes on
+  # initialize.
+  command: ["./bin/server", "--stdio"]
+  env:
+    LAB_LOG: error
+spec: [3.17, "3.18"]
+client_profiles: [minimal, vscode]
+defaults:
+  timeout: 30s
+  settle: 300ms
+workspace:
+  files:
+    main.lab: |
+      let {|x_def}x = 1
+      let y = {|x_use}x + {[undef}z{undef]}
+cases:
+  - name: hover shows the definition
+    steps:
+      - hover: {doc: main.lab, at: x_use}
+        assert:
+          - text: {contains: "let x = 1"}
+          # The hover range must cover the hovered token.
+          - range: x_use
+          - latency: 2s
+          # No conformance rule fired on this step's messages.
+          - no_violations: true
+
+  - name: undefined name is the only diagnostic
+    steps:
+      - diagnostics: {doc: main.lab, mode: push}
+        assert:
+          - diagnostics:
+              exact: true
+              items:
+                # `message` is a substring, `code` compares as text, and `at`
+                # matches any diagnostic whose range covers the marker.
+                - range: undef
+                  severity: error
+                  code: undefined
+                  message: z
+
+  - name: navigation returns the declaration
+    steps:
+      - definition: {doc: main.lab, at: x_use}
+        assert:
+          - locations:
+              - {doc: main.lab, range: x_def}
+
+  - name: completion offers both names
+    steps:
+      - completion: {doc: main.lab, at: x_use}
+        assert:
+          - labels: {include: [x, y]}

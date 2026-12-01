@@ -1,0 +1,7 @@
+interface:
+  display_name: "lspdev"
+  short_description: "Verify Language Server Protocol servers with the lspdev CLI"
+  default_prompt: >-
+    Use $lspdev to inspect, check, scenario-test, snapshot, diff, proxy, replay,
+    or benchmark this language server from the command line, and branch on its
+    exit classes instead of parsing output.

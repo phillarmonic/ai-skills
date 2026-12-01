@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://phillarmonic.github.io/lspdev/schemas/suite.v1.json
+schema_version: 1
+name: server-hover
+description: >-
+  Copyable hover suite. A hover is read as the LSP Hover type, so `text` sees
+  the normalized, trimmed contents and `range` sees the hovered span whatever
+  optional shape the server chose.
+target:
+  command: ["./bin/server", "--stdio"]
+spec: 3.17
+client_profiles: [vscode]
+defaults:
+  timeout: 30s
+workspace:
+  files:
+    main.lab: |
+      let {|x_def}x = 1
+      let y = {|x_use}x + 1
+cases:
+  - name: hover on a use shows the declaration
+    steps:
+      - hover: {doc: main.lab, at: x_use}
+        assert:
+          - text: {contains: "let x = 1"}
+          # The hover range covers the token the client asked about.
+          - range: x_use
+
+  - name: hover on the declaration itself
+    steps:
+      - hover: {doc: main.lab, at: x_def}
+        assert:
+          - text: {matches: "\\bx\\b"}
+
+  - name: hover latency stays inside the step budget
+    steps:
+      # `latency` reads the step clock, not the result, so it catches a server
+      # that answers correctly but slowly.
+      - hover: {doc: main.lab, at: x_use}
+        assert:
+          - latency: 1s
+
+  - name: a hover over empty space returns no result
+    steps:
+      # A position past the last character on the line is still valid here:
+      # line 2, column 12 sits after `1`.
+      - hover: {doc: main.lab, at: {line: 1, character: 12}}
+        assert:
+          - equals: null
+            path: $

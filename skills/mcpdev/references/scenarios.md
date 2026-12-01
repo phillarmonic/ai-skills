@@ -20,6 +20,8 @@ names, and paths:
 - `assets/mcpdev.toml` — `stdio` and `http` profiles with a memory-safe fixture
   target.
 
+Both YAML templates start with `# yaml-language-server: $schema=https://phillarmonic.github.io/mcpdev/schema/suite.v1.json`, so an editor validates them against the published schema. A hand-written suite can carry the same first line; comments are ignored by the loader.
+
 ## Minimal suite
 
 ```yaml

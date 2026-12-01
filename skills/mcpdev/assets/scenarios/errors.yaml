@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://phillarmonic.github.io/mcpdev/schema/suite.v1.json
 schema_version: 1
 # Copyable error suite. Assert that failures stay locatable: a structured code,
 # and a message that names the offending field or argument.

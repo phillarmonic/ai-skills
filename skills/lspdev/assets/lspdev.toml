@@ -1,0 +1,62 @@
+# Copyable lspdev config. lspdev looks for lspdev.toml, then .lspdev.toml, in
+# the current directory and each parent; --config names a file instead.
+# --profile picks a table, falling back to default_profile or the only one.
+version = 1
+default_profile = "stdio"
+
+# A server lspdev starts over stdio. `command` is an argv array; a string such
+# as "go run ." is invalid. Point the workspace at a small fixture when the
+# server indexes on initialize, so the handshake cannot time out.
+[profiles.stdio]
+command = ["./bin/server", "--stdio"]
+cwd = "."
+root = "testdata/project"
+client_profile = "vscode"
+spec = "3.17"
+timeout = "45s"
+# settings = '{"lab":{"strict":true}}'
+# init_options = '{"trace":false}'
+
+[profiles.stdio.env]
+LAB_LOG = "error"
+
+# A server that is already listening. `--tcp` on the command line does the
+# same thing without a profile.
+[profiles.remote]
+transport = "tcp"
+address = "127.0.0.1:9257"
+timeout = "45s"
+
+# Two real language servers, so a first run needs no invented fixture.
+#
+# drun (https://github.com/phillarmonic/drun) serves `xdrun cmd:lsp`. Its spec
+# interpolates with `{$name}`, so a drun suite sets its own marker delimiters:
+#   markers: {open: "<<", close: ">>"}
+[profiles.drun]
+command = ["xdrun", "cmd:lsp"]
+cwd = "."
+root = "testdata/dogfood/drun/workspace"
+client_profile = "vscode"
+spec = "3.17"
+timeout = "45s"
+
+# POG (https://github.com/POGlang/pog) serves `pog --lsp`. Its identifiers
+# carry accents, which makes it a good check that positions are counted in
+# UTF-16 code units. A POG suite also sets `markers: {open: "<<", close: ">>"}`
+# because the language uses braces.
+[profiles.pog]
+command = ["pog", "--lsp"]
+cwd = "."
+root = "testdata/dogfood/pog/workspace"
+client_profile = "vscode"
+spec = "3.17"
+timeout = "45s"
+
+# `lspdev bench` reads these when it runs against the profile. Quote a key that
+# names a method, since it has a slash. `startup` and `peak_rss` are named
+# metrics; a method may take a `:p99` suffix.
+[profiles.stdio.budgets]
+startup = "2s"
+"textDocument/hover" = "150ms"
+"textDocument/completion:p99" = "400ms"
+peak_rss = "1GiB"

@@ -13,6 +13,7 @@ A catalog of portable AI agent skills maintained by Phillarmonic.
 | `drun`                    | Use when working with drun specs or xdrun automation: tasks, parameters, platforms, interpolation, CI, and hooks. |
 | `graphify-docker`         | Run graphify and its MCP server through the phillarmonic/graphify-docker image.                                   |
 | `graphifyignore`          | Author and debug `.graphifyignore` files; scope a graphify corpus and manage LLM-free vs LLM phases.              |
+| `lspdev`                  | Verify LSP servers: inspect, check, scenario-test, snapshot, diff, proxy, replay, fuzz, and bench.                |
 | `mcpdev`                  | Inspect, call, snapshot, diff, and scenario-test MCP servers; watch a rebuild without restarting your agent.       |
 | `openobserve-investigate` | Investigate logs, metrics, traces, incidents, and stream metadata through OpenObserve MCP or its HTTP API.        |
 | `slidev`                  | Build Slidev developer slide decks (vendored from upstream `slidevjs/slidev`, MIT).                               |
@@ -53,6 +54,25 @@ pairs; repeatable `--override name=path` flags win over environment values.
 return to the hosted catalog.
 
 Every listed path must be contained in this repository and contain an Agent Skills-compatible `SKILL.md`.
+
+## lspdev
+
+[lspdev](https://phillarmonic.github.io/lspdev/) is a command-line client for
+Language Server Protocol servers: inspect capabilities, probe conformance,
+run scenario suites, snapshot and diff the interface, proxy an editor session,
+replay a recording, fuzz, and benchmark. Install the skill in a repository that
+ships or tests an LSP server:
+
+```shell
+repertoire add lspdev --catalog phillarmonic
+```
+
+The skill carries the CLI contract — target selection, JSON and stderr rules,
+the exit classes `2/10/20/30/40/50/60/70`, and the conformance rule families —
+plus copyable `lspdev.toml` profiles, smoke and autofix suites with golden
+files, a SARIF CI workflow, and scenario, conformance, and troubleshooting
+references. It also installs an `AGENTS.md` pointer so an agent reaches for
+`lspdev` before hand-rolling a client.
 
 ## mcpdev
 

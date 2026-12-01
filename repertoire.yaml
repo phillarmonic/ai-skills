@@ -20,6 +20,14 @@ catalog:
       path: skills/graphify-docker
     graphifyignore:
       path: skills/graphifyignore
+    lspdev:
+      path: skills/lspdev
+      instructions:
+        agents:
+          - id: lspdev-guidance
+            source: skills/lspdev/pointers/agents.md
+            destination: AGENTS.md
+            mode: markdown-section
     mcpdev:
       path: skills/mcpdev
       instructions:

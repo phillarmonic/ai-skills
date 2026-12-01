@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://phillarmonic.github.io/lspdev/schemas/suite.v1.json
+schema_version: 1
+name: server-autofix
+description: >-
+  Copyable autofix suite. Select a quick fix, apply it to the workspace copy,
+  and assert the edited document against a golden file. Replace the target,
+  the marker, and the golden with your server's answer.
+target:
+  command: ["./bin/server", "--stdio"]
+spec: 3.17
+client_profiles: [vscode]
+defaults:
+  timeout: 30s
+  settle: 300ms
+workspace:
+  files:
+    main.lab: |
+      let {|z_def}z = 1
+      let y = {[zz}zz{zz]} + 1
+cases:
+  - name: the quick fix replaces the undefined name
+    steps:
+      - code_action:
+          doc: main.lab
+          range: zz
+          only: [quickfix]
+          # Pick the action by kind, title, diagnostic code, or preferred.
+          # `resolve` and `apply` need `select`; `apply` edits the workspace
+          # copy and runs any command the action carries.
+          select: {kind: quickfix}
+          resolve: true
+          apply: true
+        assert:
+          # Byte-for-byte comparison with the golden document, with a unified
+          # diff on failure. Run with --update to rewrite a changed golden
+          # under review.
+          - files:
+              main.lab: golden/main.lab.fixed
+          - no_violations: true
+
+  - name: rename applies its edit
+    steps:
+      - rename:
+          doc: main.lab
+          at: z_def
+          new_name: total
+          apply: true
+        assert:
+          - files:
+              main.lab: golden/main.lab.renamed

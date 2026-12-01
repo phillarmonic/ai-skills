@@ -1,0 +1,49 @@
+# Copyable CI gate. It installs a pinned lspdev, writes SARIF from `check`,
+# uploads it to code scanning, and still fails the job on a non-zero exit class.
+#
+# `phillarmonic/setup-lspdev` is planned and will install a release archive,
+# check it against SHA256SUMS, and add it to PATH. Until it ships, build from
+# the module and pin the version.
+name: lsp
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Install lspdev
+        run: go install github.com/phillarmonic/lspdev/cmd/lspdev@v0.1.0
+      - name: Build the server
+        run: go build -o bin/server ./cmd/server
+      - name: Check and write SARIF
+        id: check
+        run: |
+          set +e
+          lspdev check --workspace . --format sarif -- ./bin/server > lsp.sarif
+          code=$?
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: lsp.sarif
+      # Exit 20 is a conformance violation at the failing severity, 10 means the
+      # server never started, and 60 is indeterminate (rerun with a longer
+      # timeout rather than changing code). Branch on the class, not the text.
+      - name: Enforce the exit class
+        if: steps.check.outputs.exit != '0'
+        run: |
+          echo "lspdev check exited ${{ steps.check.outputs.exit }}"
+          exit 1

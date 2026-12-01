@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://phillarmonic.github.io/lspdev/schemas/suite.v1.json
+schema_version: 1
+name: server-diagnostics
+description: >-
+  Copyable diagnostics suite. Push mode waits for what the server publishes;
+  pull mode asks `textDocument/diagnostic` instead. A diagnostic item matches
+  every field it sets, and `exact` fails on any item the list did not claim.
+target:
+  command: ["./bin/server", "--stdio"]
+spec: 3.17
+client_profiles: [vscode]
+defaults:
+  timeout: 30s
+  settle: 300ms
+workspace:
+  files:
+    clean.lab: |
+      let x = 1
+      let y = x + 1
+    broken.lab: |
+      let y = {[undef}z{undef]} + 1
+cases:
+  - name: a clean file publishes nothing
+    steps:
+      - diagnostics: {doc: clean.lab, mode: push}
+        assert:
+          - diagnostics: {exact: true, items: []}
+
+  - name: an undefined name is reported
+    steps:
+      - diagnostics: {doc: broken.lab, mode: push}
+        assert:
+          - diagnostics:
+              exact: true
+              items:
+                # `at` matches any range covering the marker; `code` compares
+                # as text and `message` is a substring.
+                - at: undef
+                  severity: error
+                  code: undefined
+                  message: z
+                  source: lab
+
+  - name: the pull model answers the same question
+    steps:
+      - diagnostics: {doc: broken.lab, mode: pull}
+        assert:
+          - diagnostics:
+              exact: true
+              items:
+                - range: undef
+                  severity: error
+                  code: undefined
+
+  - name: fixing the file clears the diagnostic
+    steps:
+      - diagnostics: {doc: broken.lab, mode: push}
+        assert:
+          - diagnostics:
+              exact: true
+              items:
+                - range: undef
+      - change:
+          doc: broken.lab
+          edits:
+            - {range: undef, text: "1"}
+      - diagnostics: {doc: broken.lab, mode: push}
+        assert:
+          - diagnostics: {exact: true, items: []}

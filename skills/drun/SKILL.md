@@ -341,8 +341,8 @@ traps to know before writing code:
   transforms, `let`/`set`/`transform`, and the two `capture` syntaxes
   (shell-capture vs. evaluated expression; `now` epoch seconds).
 - `references/control-flow.md` — `for each` loops (comma/whitespace string
-  splitting), filters, matrices, `in parallel`, and the real range/line/
-  pattern-match loop forms.
+  splitting), filters, matrices, `in parallel`, the real range/line/
+  pattern-match loop forms, and which operators `if`/`when` accept.
 - `references/lifecycle-hooks.md` — `on drun setup/teardown`,
   `before/after any task`; their failure semantics and the timer recipe.
 - `references/detection.md` — `if <tool> is available`, `detect project
@@ -350,8 +350,9 @@ traps to know before writing code:
 - `references/network-actions.md` — `ping`, `test connection`,
   `wait for service ... to be ready`, HTTP verbs.
 - `references/semantic-actions.md` — file values (`property`, `json`, `yaml`,
-  `toml`, `match`), changelog and project-version statements, SCM aliases,
-  `use workdir`, `attached`, `!` negation.
+  `toml`, `match`), `create temp dir`, `create symlink`/`readlink`, `with
+  mode`, changelog and project-version statements, SCM aliases, `use workdir`,
+  `attached`, `timeout`, `with sudo`, `!` negation.
 - `references/tool-provisioning.md` — `provision`, version ranges,
   provisioning catalogs, `from tasks:` inheritance.
 - `references/progress-timers.md` — progress indicators and named timers.

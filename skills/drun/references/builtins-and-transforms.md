@@ -14,6 +14,7 @@ Interpolation `{...}` supports built-ins, chainable with `|`:
 | `{now.format('2006-01-02-15-04-05')}` | formatted time (Go layout) |
 | `{pwd}`, `{hostname}` | working directory, host |
 | `{os}`, `{shell}` | `windows`/`linux`/`darwin`; `bash`/`pwsh`/... |
+| `{arch}` | the architecture the `xdrun` binary was built for: `amd64`, `arm64`, `386` |
 | `{env('VAR')}` | environment variable |
 | `{available tasks(', ')}` | OS-available task names, joined; extra args omit names |
 
@@ -54,6 +55,15 @@ Two syntaxes with **different** semantics (verified against the engine):
   ```drun
   capture from shell "git rev-parse --short HEAD" as $commit
   info "commit: {$commit}"
+  ```
+
+  Add `list` before the name to store one element per output line instead of
+  one string, so the spaces inside a line survive:
+
+  ```drun
+  capture from shell "git branch --format='%(refname:short)'" as list $branches
+  for each $branch in $branches:
+    info "Branch: {$branch}"
   ```
 
 - `capture name from <expr>` — interpolates/evaluates the expression like

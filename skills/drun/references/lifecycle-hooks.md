@@ -31,12 +31,20 @@ Execution order: `on drun setup` (once) → `before any task` → task body →
 - `before any task` / `after any task` wrap **only the invoked target task**.
   Dependency tasks and `call task` callees do **not** trigger them, despite
   the "any task" name.
-- `after any task` and `on drun teardown` are **skipped when the task fails**
-  — teardown is not a `finally`. Put critical cleanup inside the task itself
-  (or use `try/catch/finally`) if it must run on failure.
+- `after any task` is **skipped when the task fails**, so it is not a place for
+  cleanup. `on drun teardown` **does run on failure**: drun keeps the task's
+  error and exit status, reports a failing teardown as a warning, and never
+  turns a failed run into a successful one. A failing `on drun setup` is the
+  one case that skips teardown, because there is nothing to clean up.
 - A failing `on drun setup` or `before any task` hook aborts the run;
   `after any task` and `on drun teardown` hooks are best-effort — their
   failures print a warning but don't fail the run.
+- Ctrl+C cancels the run instead of killing `xdrun`: the running child's
+  process group is stopped, then the task's `finally` block and the
+  `on drun teardown` hooks run, and the command exits 130 (SIGINT) or 143
+  (SIGTERM). Cleanup is not interruptible, so a slow teardown still finishes;
+  a second Ctrl+C terminates `xdrun` immediately. An `attached` child stays in
+  the terminal's foreground group, so the terminal signals it directly.
 - Inside hooks, `$globals.current_task`, `$globals.project`,
   `$globals.version`, and `$globals.drun_version` are available.
 

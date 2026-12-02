@@ -11,8 +11,9 @@ against the engine at HEAD):
   around each item is trimmed) — `"a, b, c"` yields `a`, `b`, `c`;
 - values **without commas** split on whitespace — `"a b c"` yields `a`, `b`, `c`.
 
-Array literals and `as list` parameters/settings iterate their elements
-directly, which is usually clearer than embedding a list in a string:
+Array literals, `as list` parameters/settings, and a captured list
+(`capture from shell "..." as list $lines`) iterate their elements directly,
+which is usually clearer than embedding a list in a string:
 
 ```drun
 for each $env in ["dev", "staging"]:
@@ -89,6 +90,30 @@ otherwise:
 The matrix pattern — nested `for each` over array literals, with the outer
 loop `in parallel` and inner loops sequential — is the house way to do
 build/test/deploy matrices.
+
+## Condition operators
+
+`if`, `when`, and the loop `where` filter are separate evaluators, and an
+operator only works in the one that implements it.
+
+`if` / `when` support `is`, `is not`, `is empty`, `is not empty`, filesystem
+existence (`file`/`folder`/`dir` ... `exists`, `not exists`, `does not exist`),
+`file ... [not] matches file ...`, `... is older/newer than version ...`,
+`port ... is [not] open on ...`, `docker <resource> ... [not] exists`,
+`path ... is [not] a symlink`, and the `env` conditions.
+
+Anything else is a runtime error that names the operator: `contains`,
+`starts with`, `ends with`, `matches` (outside the file comparison), `==`,
+`!=`, `<`, `>`, `<=`, `>=`. These used to fall through to non-empty-string
+truthiness and silently take the true branch, so a spec that "worked" with one
+of them was not actually testing what it looked like.
+
+A loop filter is different and keeps its own set:
+```drun
+for each $item in $items where $item contains "test":
+  info "{$item}"
+```
+`where` accepts `contains`, `starts with`, `ends with`, `matches`, `==`, `!=`.
 
 Upstream examples: `examples/42-matrix-sequential.drun`,
 `examples/43-matrix-parallel.drun` (real), `examples/27-advanced-control-flow.drun`

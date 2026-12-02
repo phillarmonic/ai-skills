@@ -8,8 +8,13 @@ out. These are the ones used most across our repos:
 # Files and folders
 copy "env.example" to ".env"
 create folder "caddy_data"
+create temp dir as $workspace
+write "console.log('ok');" to file "app.js" with mode "0644"
+create symlink "app.js" at "current.js"
+readlink "current.js" as $target
 if file ".env" not exists:
 if folder "build" is empty:
+if path "current.js" is a symlink:
 if file "./a.json" not matches file "./b.json":
 
 # Structured file values (property, json, yaml, toml, regex match)
@@ -61,6 +66,38 @@ download "https://api.github.com/zen" to "zen.txt" with auth bearer "{secret('gh
 open url "https://example.com/docs"
 open url "./coverage/index.html"
 ```
+
+## Scratch files, symlinks, and modes
+
+`create temp dir as $workspace` makes a unique directory for the run and assigns
+its path to the variable. Drun deletes it when the run ends, after the
+`on drun teardown` hooks, and a `call task` callee shares the same tracker, so
+the task does not need its own cleanup.
+
+`write` and `append` accept `with mode "<octal>"`; the default is `0600`. The
+content literal may span several lines:
+
+```drun
+write "line one
+line two" to file "notes.txt" with mode "0644"
+```
+
+`create symlink "<target>" at "<link>"` stores the target exactly as written
+and replaces an existing symlink. It refuses to replace a regular file or
+directory, so a typo cannot unlink real data. `readlink "<link>" as $target`
+reads the stored target without following it, so a dangling link still reports
+what it points at. Pair them with the condition:
+
+```drun
+if path "bin/app.jar" is a symlink:
+  readlink "bin/app.jar" as $target
+  info "already linked to {$target}"
+else:
+  create symlink "releases/current/app.jar" at "bin/app.jar"
+```
+
+`path "<link>" is a symlink` uses Lstat: a dangling link still counts, and a
+regular file at the same path does not.
 
 ## Opening things and folder trust
 
@@ -129,6 +166,17 @@ Shell-related modifiers:
 - `run "pnpm run test:watch" attached` gives the command the terminal (stdin,
   TTY) — use for watchers, shells, and anything interactive; only with
   single-line `run`.
+- `run "npm run build" timeout "10m"` bounds one command. `run`, `exec`, and
+  `shell` all accept it, and a multiline script declares it on the header line
+  (`run timeout "30s":`). At the limit the child is killed and the task fails
+  with `command timed out after 10m`; a command that finishes sooner is
+  untouched.
+- `run "apt-get install -y jq" with sudo` escalates exactly that command, never
+  the task. It combines with `attached` and `timeout` in any order and is only
+  valid on `run`. Without `attached`, drun runs `sudo -n`, so a password prompt
+  fails immediately with a message naming both remedies: add `attached` to let
+  sudo prompt, or grant a `NOPASSWD` rule for that command. A CI run has no
+  terminal, so give it the rule instead of making the pipeline interactive.
 
 Upstream examples: `examples/12-simple-file-ops.drun`,
 `examples/74-file-values.drun`, `examples/75-changelog-promotion.drun`.

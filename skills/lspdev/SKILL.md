@@ -11,6 +11,8 @@ description: >-
   mentions lspdev.toml profiles, scenario markers, `lspdev check --format
   sarif`, or exit classes 2/10/20/30/40/50/60/70. Do not use this skill to
   change lspdev's own source tree or package layout.
+metadata:
+  version: "1.0.0"
 ---
 
 # lspdev

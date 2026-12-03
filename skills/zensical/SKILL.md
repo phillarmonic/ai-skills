@@ -8,6 +8,8 @@ description: >-
   Material for MkDocs project, fixing build warnings and broken links, or
   deploying a Zensical site. Zensical is the static site generator by the
   creators of Material for MkDocs.
+metadata:
+  version: "1.0.0"
 ---
 
 # Zensical

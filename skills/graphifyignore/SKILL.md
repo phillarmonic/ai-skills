@@ -7,6 +7,8 @@ description: >-
   missing sources), excluding tests/fixtures/translations/generated content
   from a knowledge graph, choosing between LLM-free and LLM extraction phases,
   or day-to-day graphify maintenance (update, watch, cluster, label, query).
+metadata:
+  version: "1.0.0"
 ---
 
 # .graphifyignore and graphify quality of life

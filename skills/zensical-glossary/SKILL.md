@@ -9,6 +9,8 @@ description: >-
   changing term heading levels or matching behavior, renaming or removing
   glossary terms, localizing tooltip labels, fixing glossary links or tooltips,
   or upgrading zensical-glossary.
+metadata:
+  version: "1.0.0"
 ---
 
 # Zensical Glossary

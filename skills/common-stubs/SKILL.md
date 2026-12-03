@@ -1,6 +1,8 @@
 ---
 name: common-stubs
 description: Supply small, reusable starter files for common project conventions.
+metadata:
+  version: "1.0.0"
 ---
 
 # Common stubs

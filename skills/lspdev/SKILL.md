@@ -100,6 +100,11 @@ Human output is the default; `--format json` (or `-o json`) prints exactly one
 deterministic envelope per command on stdout. Diagnostics and logs go to
 stderr, so pipe stdout and never scrape stderr.
 
+In a `test` report the suite header names the matrix (cases × cells = runs).
+Cases that errored identically, as every case does under a server that never
+started, print once followed by `... and N more cases with the same error`;
+the JSON result still carries every case.
+
 ```json
 {"ok":false,"command":"check","error":"3 conformance violation(s) at error or above","class":"protocol","exit_code":20,"result":{...}}
 ```
@@ -183,10 +188,12 @@ cases:
                 - {range: undef, severity: error, code: undefined}
 ```
 
-CLI `--command` / `--tcp` / `--profile` replace the file target. An invalid
-suite never connects: every problem is reported at a JSON pointer and exits
-`2`. `--run` filters cases by name regex; `--update` writes missing or changed
-golden files instead of failing.
+A server after `--`, or `--profile` / `--tcp`, replaces the file target. An
+invalid suite never connects: every problem is reported at a JSON pointer and
+exits `2`. `--run` filters cases by name regex; `--update` writes missing or
+changed golden files instead of failing. A directory load skips a file that is
+a snapshot rather than a suite (it has `capabilities` and no `cases`), so a
+baseline may sit beside the suites; naming that file reports what it is.
 
 Write suites as in [references/scenarios.md](references/scenarios.md).
 Copyable start points: [assets/suites/smoke.yaml](assets/suites/smoke.yaml),

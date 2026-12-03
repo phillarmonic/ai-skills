@@ -26,6 +26,10 @@ Branch on the exit number, not on stderr text.
   is a protocol failure, not a connection failure.
 - A `go run` server can spend the handshake window compiling. Raise
   `--timeout` or build a binary once and point at it.
+- A relative argv entry resolves against the server's working directory, and
+  the error names it: `process start: fork/exec ./bin/x: no such file or
+  directory (working directory /abs/dir)`. A suite's target starts in the
+  suite's directory unless `target.cwd` says otherwise.
 
 ## The run is indeterminate (60)
 
@@ -70,6 +74,9 @@ means the server answered something else:
   new markers.
 - A golden file differs. Review the diff; `--update` rewrites under review, it
   is not a fix.
+- A `range` assertion over a `{|name}` position marker compares a zero-width
+  range. When the server returns a span, the failure names the marker as a
+  position; write `{[name} ... {name]}` for the token instead.
 
 ## Stopping the server
 

@@ -3,7 +3,9 @@
 YAML or JSON, one file. `schema_version` must be `1`, `name` is required, and
 an unknown key is an error with the nearest known key suggested. There are no
 loops, branches, includes, or shell steps. lspdev reads the whole document
-before it starts anything.
+before it starts anything. A directory of suites may keep a snapshot beside
+them: lspdev skips a file with `capabilities` and no `cases`, and naming
+that file reports what it is.
 
 The published JSON Schema is
 <https://phillarmonic.github.io/lspdev/schemas/suite.v1.json>. Start a suite
@@ -34,8 +36,11 @@ with the schema line so an editor validates it as it is typed:
 | `budgets` | map | For `lspdev bench`; `test` ignores them |
 | `cases` | list | Required, at least one |
 
-`target.cwd` and `target.env` apply to `command` only. A relative `cwd` is
-relative to the suite file. A profile carries its own transport and settings.
+`target.cwd` and `target.env` apply to `command` only. The server starts
+in the suite file's directory, so a relative path in `command` is relative to
+the suite and a relative `cwd` resolves against the same place. `cwd` takes
+`${...}` references, so `cwd: ${root_path}` starts the server in the
+case's own workspace copy. A profile carries its own transport and settings.
 
 ## Matrices
 
@@ -69,9 +74,12 @@ markers:
 A position (`at`) takes a marker, a zero-based `{line, character}` pair (UTF-16
 code units by default, or `encoding: utf-8`), or a text anchor
 `{find: "x +", occurrence: 2, offset: 1}`. A range takes a marker, a
-`{start, end}` pair, or a `find` anchor. lspdev rejects a position past the end
-of a line or inside a character instead of clamping it. A marker problem is
-reported at load time, including a marker a `change` step removed.
+`{start, end}` pair, or a `find` anchor. A position marker used where a
+range is expected is an empty range there, which is what a code action at the
+cursor wants; a `range` assertion compares that empty range, and on a
+mismatch it says the marker is a position. lspdev rejects a position past
+the end of a line or inside a character instead of clamping it. A marker
+problem is reported at load time, including a marker a `change` step removed.
 
 ## Cases and steps
 
@@ -136,21 +144,24 @@ the same case use as `${name}`. A capture cannot reuse a variable, secret,
 built-in, or earlier capture name, and a step cannot assert on its own
 captures.
 
-Strings in the target, `settings`, `init_options`, raw params, command
-arguments, and assertion values accept `${greeting}`, `${secrets.token}`,
-`${root_uri}`, and `${root_path}`. Write `$${` for a literal `${`. Variables
-are literal and cannot refer to another variable or secret. A secret is read
-from the environment when the suite runs and is redacted from reports.
+Strings in the target (argv, `cwd`, `env`, `tcp`), `settings`,
+`init_options`, raw params, command arguments, and assertion values accept
+`${greeting}`, `${secrets.token}`, `${root_uri}`, and `${root_path}`. Write
+`$${` for a literal `${`. Variables are literal and cannot refer to
+another variable or secret. A secret is read from the environment when the
+suite runs and is redacted from reports.
 
 `variables` is the only place to put a literal. Never put a token there; use
 `secrets` with `from_env`.
 
 ## Assertions
 
-Every assertion holds exactly one matcher. A generic matcher reads `path`, a
-JSON path starting with `$` (the whole result) and supporting `.name`,
-`['name']`, `[0]`, `.*`, and `[*]`. A path that does not exist at run time
-fails; it is never a pass.
+Every assertion holds exactly one matcher. A generic matcher reads `path`,
+which is a sibling of the matcher, not a member inside it:
+`{path: "$.items[*].label", count: 2}`, never
+`{count: {path: "$", value: 2}}`. A path starts with `$` (the whole
+result) and supports `.name`, `['name']`, `[0]`, `.*`, and `[*]`. A path
+that does not exist at run time fails; it is never a pass.
 
 | Matcher | Passes when the value |
 | --- | --- |

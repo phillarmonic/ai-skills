@@ -12,6 +12,7 @@ skill in a catalog.
 - [Catalog manifests versus loose repositories](#catalog-manifests-versus-loose-repositories)
 - [Progressive disclosure](#progressive-disclosure)
 - [Write the frontmatter](#write-the-frontmatter)
+- [Version the skill](#version-the-skill)
 - [Write the description that triggers](#write-the-description-that-triggers)
 - [Write the body](#write-the-body)
 - [Organize references, assets, and scripts](#organize-references-assets-and-scripts)
@@ -97,6 +98,41 @@ description: >-
   string.
 - Add other keys only when the catalog schema needs them; do not invent
   frontmatter fields.
+
+## Version the skill
+
+Give a skill a version so an installed copy can be compared with the catalog.
+Declare it in the frontmatter `metadata` map:
+
+```yaml
+---
+name: skill-name
+description: >-
+  One or two sentences: what the skill does AND when it should trigger.
+metadata:
+  version: "1.4.0"
+---
+```
+
+`repertoire install` records the version in the lock file, and `repertoire show`
+and `repertoire list` print it. The version comes from the default package's
+`SKILL.md`; a platform variant does not carry its own, and the catalog manifest
+does not repeat it.
+
+Bump the version when the guidance an agent follows changes in a way someone
+would notice: a new rule, a changed default, a removed step. A typo fix or a
+formatting change that leaves the guidance identical does not need a bump, and
+neither does a change to a file the skill only ships for reference. Semantic
+versioning gives the number meaning: a change that removes or reverses guidance
+is a major bump, a new rule or step is a minor bump, and a correction is a
+patch bump.
+
+The field is optional, and a skill without one behaves exactly as before: the
+lock entry has no `version` key and the commands print no version. An older
+Repertoire release that does not read `metadata.version` ignores it and installs
+the skill normally, so adding a version does not break an existing install. The
+version reports what was installed and is not a pin; it does not constrain what
+`update` fetches.
 
 ## Write the description that triggers
 
@@ -224,6 +260,7 @@ linger in every target you added.
 
 - [ ] Directory name, catalog key, and frontmatter `name` all match.
 - [ ] Description states what it does AND when to trigger, with concrete hooks.
+- [ ] `metadata.version` is present and bumped for any change to the guidance.
 - [ ] Body is imperative, leads with the common path, under ~500 lines.
 - [ ] Detail beyond the common path lives in `references/`, each with a pointer.
 - [ ] References over ~300 lines start with a table of contents.

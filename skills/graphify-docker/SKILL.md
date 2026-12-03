@@ -7,6 +7,8 @@ description: >-
   explaining, extracting paths, serving a graph over MCP, or configuring an
   MCP client to reach a graphify server — and prefer the Docker image over a
   local graphify installation for every operation.
+metadata:
+  version: "1.0.0"
 ---
 
 # Graphify via Docker

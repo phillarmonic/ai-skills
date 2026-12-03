@@ -6,6 +6,8 @@ description: >-
   query logs with SQL, inspect metrics with PromQL, follow traces and sessions,
   correlate evidence across signals, troubleshoot MCP connectivity or tool
   discovery, or perform read-only observability analysis against OpenObserve.
+metadata:
+  version: "1.0.0"
 ---
 
 # Investigate with OpenObserve

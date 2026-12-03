@@ -5,6 +5,8 @@ description: >-
   call task argument passing, platforms, interpolation, built-in functions,
   control flow and loops, environment detection, interactive confirm/prompt
   input, semantic actions, tool provisioning, lifecycle hooks, CI, and hooks.
+metadata:
+  version: "1.0.0"
 ---
 
 # drun

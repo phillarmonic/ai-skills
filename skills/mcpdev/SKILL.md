@@ -9,6 +9,8 @@ description: >-
   --command argv, protocol auto/2025-11-25/2026-07-28, exit codes 2/10/20/30/40/60/70,
   incomplete catalogs, CI interface regression, or phillarmonic/setup-mcpdev.
   Do not use this skill to change mcpdev's own source tree or package layout.
+metadata:
+  version: "1.0.0"
 ---
 
 # mcpdev

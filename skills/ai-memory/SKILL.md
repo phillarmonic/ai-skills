@@ -11,6 +11,8 @@ description: >-
   AGENTS.md snippets, Agent Skills, MCP config, local or global skill roots).
   Trigger by semantic intent rather than exact wording, including when
   ai-memory is not named.
+metadata:
+  version: "1.0.0"
 ---
 
 # ai-memory

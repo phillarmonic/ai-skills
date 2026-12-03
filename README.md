@@ -18,6 +18,13 @@ A catalog of portable AI agent skills maintained by Phillarmonic.
 | `openobserve-investigate` | Investigate logs, metrics, traces, incidents, and stream metadata through OpenObserve MCP or its HTTP API.        |
 | `slidev`                  | Build Slidev developer slide decks (vendored from upstream `slidevjs/slidev`, MIT).                               |
 
+## Versioning skills
+
+Every first-party skill declares `metadata.version` in its `SKILL.md`
+frontmatter. Bump it when the skill's content or behavior changes, so an
+installed copy can be compared with the catalog. The vendored `slidev` skill
+keeps its upstream frontmatter and is not versioned here.
+
 ## Repertoire
 
 The root `repertoire.yaml` makes this repository consumable by

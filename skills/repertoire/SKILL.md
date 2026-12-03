@@ -8,9 +8,12 @@ description: >-
   workflows, platform variants, managed hooks and project artifacts, catalog
   ambiguity, managed-skill safety errors, local catalog overrides, repertoire
   init, catalog init, repertoire show, --dry-run, loose catalogs, catalog
-  trust blocks, GPG commit and skill-digest signatures, installing from a
-  repository URL or local path without a catalog manifest, or authoring
-  an efficient SKILL.md package with references, assets, and scripts.
+  trust blocks, GPG commit and skill-digest signatures, manifest schema
+  validation, skill versions, installing from a repository URL or local path
+  without a catalog manifest, or authoring an efficient SKILL.md package with
+  references, assets, and scripts.
+metadata:
+  version: "1.1.0"
 ---
 
 # Repertoire
@@ -389,6 +392,51 @@ manifest. Repertoire delegates authentication to Git. Omit `--ref` to track the
 remote default branch; use a branch for updateable releases or a tag/full commit
 for an immutable catalog snapshot.
 
+## Validate and constrain a manifest
+
+Start a new manifest with the editor schema modeline so the file is checked as
+you type:
+
+```yaml
+# yaml-language-server: $schema=https://phillarmonic.github.io/repertoire-ai/schema/repertoire.v1.json
+schema: 1
+```
+
+`repertoire init`, `repertoire catalog init`, and the bootstrap starter write
+the modeline. Repertoire never adds it to an existing file, and a save keeps the
+leading comment lines it found, so add the line yourself when an older manifest
+needs it.
+
+Validate a manifest before committing it. This command prefers a schema
+checked into the current checkout and falls back to the published one:
+
+```bash
+schema=docs/schema/repertoire.v1.json
+[ -f "$schema" ] || schema=https://phillarmonic.github.io/repertoire-ai/schema/repertoire.v1.json
+uvx check-jsonschema --schemafile "$schema" repertoire.yaml
+```
+
+The editor schema rejects misspelled keys and unknown sections; Repertoire
+itself reads keys it does not define and writes them back on the next save. The
+schema is the guard against typos, and the loader is the compatibility layer
+that keeps a newer manifest working in an older release.
+
+When a manifest depends on a feature from a specific Repertoire release, name
+the oldest release allowed to read it:
+
+```yaml
+requires:
+  repertoire: 1.13.0
+```
+
+A release older than the requirement refuses every command that reads the
+manifest before changing state, and the error names the file, the required
+version, the running version, and `repertoire self-update`. Development and
+source builds skip the check, so working on Repertoire itself is never blocked.
+The key is optional and the manifest schema stays at `1`. A release that
+predates the key loads the file but ignores the requirement, so the key guards
+only releases new enough to enforce it.
+
 ## Author and use file stubs
 
 A skill may expose small file-backed stubs through `stubs.yaml`. For the schema,
@@ -402,7 +450,7 @@ real `repertoire.yaml`. `stub list` takes skill names and `stub get` takes
 Keep the frontmatter description tight and explicit about when to trigger, keep
 the body on the common path and under ~500 lines, and push edge cases into
 `references/` and `scripts/`. For description writing, body style, resource
-layout, variants, and a pre-publish checklist, read
+layout, variants, skill versioning, and a pre-publish checklist, read
 `references/authoring-skills.md`.
 
 ## Bootstrap a project
@@ -509,7 +557,7 @@ completion. Report the selected scope, catalog, and targets.
 - `references/authoring-skills.md` — how to write an efficient `SKILL.md`
   package: progressive disclosure, frontmatter and triggering descriptions, body
   style, organizing `references/`/`assets/`/`scripts/`, multi-variant layout,
-  local-override testing, and a pre-publish checklist.
+  skill versioning, local-override testing, and a pre-publish checklist.
 - `references/trust.md` — catalog trust blocks, GPG commit and skill-digest
   signatures, lock fingerprints, and how to produce `REPERTOIRE.digest.asc`.
 - `references/stubs.md` — `stubs.yaml` schema and `repertoire stub` usage.

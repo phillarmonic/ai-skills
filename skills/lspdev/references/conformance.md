@@ -63,7 +63,10 @@ Text is the human default. JSON puts the report under `result`:
 ```
 
 `check --format sarif` writes SARIF 2.1.0 with one run per matrix cell. Each
-run's properties carry `clientProfile` and `spec`. Every rule becomes a
+run's properties carry `clientProfile` and `spec`, and its
+`automationDetails.id` is `lspdev/<client>/<spec>`: code scanning keys a run
+by that category, so it accepts a multi-cell log instead of rejecting every
+run after the first as a duplicate. Every rule becomes a
 `reportingDescriptor` whose `helpUri` is the citation; every violation becomes
 a `result` with `level` `error`, `warning`, or `note`. A violation about a
 document gets a location pointing at its URI, and `seq`, `from`, `method`, and

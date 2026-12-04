@@ -12,7 +12,7 @@ description: >-
   sarif`, or exit classes 2/10/20/30/40/50/60/70. Do not use this skill to
   change lspdev's own source tree or package layout.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
 ---
 
 # lspdev
@@ -29,7 +29,7 @@ lspdev --format json version
 
 Install if needed:
 `go install github.com/phillarmonic/lspdev/cmd/lspdev@latest` (Go 1.27). What
-this skill documents is lspdev 0.2.0 or later, so pin `@v0.2.0` when a
+this skill documents is lspdev 0.2.1 or later, so pin `@v0.2.1` when a
 pipeline needs a fixed version. Release archives, checksums, and build
 identity: <https://phillarmonic.github.io/lspdev/reference/installation/>
 
@@ -269,8 +269,13 @@ it just to make a run green. `--no-commands` skips
 write files. `--max-files` defaults to 50 and `--identifiers` to 3.
 
 SARIF 2.1.0 output is accepted by GitHub code scanning; see
-[assets/workflows/check.yml](assets/workflows/check.yml). Rule families,
-severity mapping, and the violation record are in
+[assets/workflows/check.yml](assets/workflows/check.yml). A check over a
+matrix writes one run per cell and gives each a category
+(`automationDetails.id`, `lspdev/<client>/<spec>`), so code scanning accepts
+the whole log instead of refusing every run after the first as a duplicate.
+The copyable gate skips drafts and ignores only repository metadata, because
+the workspace is the input the server is judged on. Rule families, severity
+mapping, and the violation record are in
 [references/conformance.md](references/conformance.md).
 
 ## Exit codes (script these)

@@ -8,7 +8,34 @@ name: lsp
 
 on:
   push:
+    # The workspace is the input the gate judges the server on, so a markdown,
+    # fixture, or source change can change what `check` sees. Only repository
+    # metadata is filtered here; add more trees once you know the server never
+    # reads them. A workflow edit starts no check, so run actionlint after
+    # changing one.
+    paths-ignore:
+      - '.github/**'
+      - '.gitignore'
+      - '.editorconfig'
+      - '.idea/**'
+      - 'LICENSE'
   pull_request:
+    # ready_for_review is not a default event type, so a draft that skipped
+    # the gate has to name it to start one when it is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - '.github/**'
+      - '.gitignore'
+      - '.editorconfig'
+      - '.idea/**'
+      - 'LICENSE'
+
+# A branch push and the pull request for that same branch are the same commit,
+# so they share one group and the later run cancels the earlier one. head_ref
+# is set only on a pull request; ref_name is the branch on a push.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -16,14 +43,17 @@ permissions:
 
 jobs:
   conformance:
+    # A draft pull request is still being written, so the gate waits until it
+    # is marked ready for review.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - name: Install lspdev
-        run: go install github.com/phillarmonic/lspdev/cmd/lspdev@v0.2.0
+        run: go install github.com/phillarmonic/lspdev/cmd/lspdev@v0.2.1
       - name: Build the server
         run: go build -o bin/server ./cmd/server
       - name: Check and write SARIF
@@ -36,7 +66,7 @@ jobs:
           exit 0
       - name: Upload SARIF
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: lsp.sarif
       # Exit 20 is a conformance violation at the failing severity, 10 means the

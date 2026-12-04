@@ -6,7 +6,7 @@ description: >-
   control flow and loops, environment detection, interactive confirm/prompt
   input, semantic actions, tool provisioning, lifecycle hooks, CI, and hooks.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # drun
@@ -28,6 +28,24 @@ Drun is a fluent automation DSL. The interpreter binary is `xdrun`
 - Keep CLI behavior flags separate, for example
   `xdrun deploy environment=production --dry-run`
 - Upstream docs and examples: https://github.com/phillarmonic/drun
+
+## CI environments
+
+Run the same tasks on a runner with
+[`phillarmonic/setup-drun`](https://github.com/phillarmonic/setup-drun):
+
+```yaml
+- uses: phillarmonic/setup-drun@v2
+  with:
+    version: v2   # default: latest; also accepts a full tag such as v2.32.0
+- run: xdrun ci
+```
+
+The action downloads the prebuilt release binary for the runner's OS and
+architecture, caches it, and puts `xdrun` on `PATH`. It exposes `version`,
+`path`, and `cache-hit`. It does not verify a checksum yet, so pin a full tag
+when the supply-chain posture matters. Pair it with `mode "ci"` so the step's
+log carries the per-step summary and nothing else.
 
 ## Recommended workflow
 

@@ -9,10 +9,10 @@ description: >-
   rules; convert recordings, replay, fuzz, benchmark, and watch a rebuilding
   server. Use when a repository ships or tests an LSP server, when a task
   mentions lspdev.toml profiles, scenario markers, `lspdev check --format
-  sarif`, or exit classes 2/10/20/30/40/50/60/70. Do not use this skill to
-  change lspdev's own source tree or package layout.
+  sarif`, phillarmonic/setup-lspdev, or exit classes 2/10/20/30/40/50/60/70.
+  Do not use this skill to change lspdev's own source tree or package layout.
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
 ---
 
 # lspdev
@@ -38,6 +38,23 @@ identity: <https://phillarmonic.github.io/lspdev/reference/installation/>
 `source_date_epoch` when packing was handed a reproducible epoch,
 `git_commit` for a release archive, `vcs_time` for `go install` of a module
 version, and `unknown` for an unstamped local build.
+
+## CI: install the released binary
+
+In GitHub Actions, [`phillarmonic/setup-lspdev`](https://github.com/phillarmonic/setup-lspdev)
+installs the published archive, verifies it against `SHA256SUMS`, caches it, and
+adds it to `PATH`. The action tag and the CLI version are separate.
+
+```yaml
+- uses: phillarmonic/setup-lspdev@v1
+  with:
+    version: 'v0.2.1'   # default: latest; also accepts v0 or v0.2
+- run: lspdev version
+```
+
+Outputs are `version` (binary string, no `v` prefix), `path`, and `cache-hit`.
+`go install` above remains the local path; the action is for CI. A job that also
+builds the server under test still needs `actions/setup-go` for that build.
 
 ## Choose the server
 

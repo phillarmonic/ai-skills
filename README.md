@@ -77,8 +77,8 @@ repertoire add lspdev --catalog phillarmonic
 The skill carries the CLI contract — target selection, JSON and stderr rules,
 the exit classes `2/10/20/30/40/50/60/70`, and the conformance rule families —
 plus copyable `lspdev.toml` profiles, smoke and autofix suites with golden
-files, a SARIF CI workflow, and scenario, conformance, and troubleshooting
-references. It also installs an `AGENTS.md` pointer so an agent reaches for
+files, a SARIF CI workflow backed by the `setup-lspdev` GitHub Action, and
+scenario, conformance, and troubleshooting references. It also installs an `AGENTS.md` pointer so an agent reaches for
 `lspdev` before hand-rolling a client.
 
 ## mcpdev

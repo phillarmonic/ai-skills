@@ -1,9 +1,9 @@
 # Copyable CI gate. It installs a pinned lspdev, writes SARIF from `check`,
 # uploads it to code scanning, and still fails the job on a non-zero exit class.
 #
-# `phillarmonic/setup-lspdev` is planned and will install a release archive,
-# check it against SHA256SUMS, and add it to PATH. Until it ships, build from
-# the module and pin the version.
+# `phillarmonic/setup-lspdev` installs the release archive, verifies it
+# against SHA256SUMS, and adds it to PATH. The lspdev module is not needed to
+# run the CLI, so only the server under test needs a Go toolchain.
 name: lsp
 
 on:
@@ -52,8 +52,9 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Install lspdev
-        run: go install github.com/phillarmonic/lspdev/cmd/lspdev@v0.2.1
+      - uses: phillarmonic/setup-lspdev@v1
+        with:
+          version: 'v0.2.1'
       - name: Build the server
         run: go build -o bin/server ./cmd/server
       - name: Check and write SARIF

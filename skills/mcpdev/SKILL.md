@@ -10,7 +10,7 @@ description: >-
   incomplete catalogs, CI interface regression, or phillarmonic/setup-mcpdev.
   Do not use this skill to change mcpdev's own source tree or package layout.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # mcpdev
@@ -28,7 +28,7 @@ mcpdev --format json version
 ```
 
 Install if needed: `go install github.com/phillarmonic/mcpdev/cmd/mcpdev@latest`
-(Go 1.27). Pin `@v0.2.0` when a pipeline needs a fixed snapshot schema and
+(Go 1.27). Pin `@v0.2.1` when a pipeline needs a fixed snapshot schema and
 protocol matrix. Release archives and identity rules:
 <https://phillarmonic.github.io/mcpdev/reference/installation/>
 
@@ -74,7 +74,7 @@ are separate.
 ```yaml
 - uses: phillarmonic/setup-mcpdev@v1
   with:
-    version: 'v0.2.0'   # default: latest; also accepts v0 or v0.2
+    version: 'v0.2.1'   # default: latest; also accepts v0 or v0.2
 - run: mcpdev version
 ```
 

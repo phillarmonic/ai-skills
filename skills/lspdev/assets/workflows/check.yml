@@ -23,7 +23,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Install lspdev
-        run: go install github.com/phillarmonic/lspdev/cmd/lspdev@v0.1.0
+        run: go install github.com/phillarmonic/lspdev/cmd/lspdev@v0.2.0
       - name: Build the server
         run: go build -o bin/server ./cmd/server
       - name: Check and write SARIF

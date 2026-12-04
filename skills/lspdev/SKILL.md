@@ -12,7 +12,7 @@ description: >-
   sarif`, or exit classes 2/10/20/30/40/50/60/70. Do not use this skill to
   change lspdev's own source tree or package layout.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # lspdev
@@ -28,10 +28,10 @@ lspdev --format json version
 ```
 
 Install if needed:
-`go install github.com/phillarmonic/lspdev/cmd/lspdev@latest` (Go 1.27).
-Pin `@v0.1.0` when a pipeline needs a fixed snapshot schema. Release archives,
-checksums, and build identity:
-<https://phillarmonic.github.io/lspdev/reference/installation/>
+`go install github.com/phillarmonic/lspdev/cmd/lspdev@latest` (Go 1.27). What
+this skill documents is lspdev 0.2.0 or later, so pin `@v0.2.0` when a
+pipeline needs a fixed version. Release archives, checksums, and build
+identity: <https://phillarmonic.github.io/lspdev/reference/installation/>
 
 `version` reports `version`, `commit`, `build_time`, `build_time_policy`,
 `goos`, `goarch`, and `snapshot_schema`. `build_time_policy` is

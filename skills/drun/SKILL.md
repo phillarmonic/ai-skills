@@ -6,7 +6,7 @@ description: >-
   control flow and loops, environment detection, interactive confirm/prompt
   input, semantic actions, tool provisioning, lifecycle hooks, CI, and hooks.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # drun
@@ -43,9 +43,10 @@ Run the same tasks on a runner with
 
 The action downloads the prebuilt release binary for the runner's OS and
 architecture, caches it, and puts `xdrun` on `PATH`. It exposes `version`,
-`path`, and `cache-hit`. It does not verify a checksum yet, so pin a full tag
-when the supply-chain posture matters. Pair it with `mode "ci"` so the step's
-log carries the per-step summary and nothing else.
+`path`, and `cache-hit`. It fetches the release `SHA256SUMS` and fails on a
+missing entry or a mismatch; releases older than v2.33.0 predate the asset and
+install with a warning. Pair it with `mode "ci"` so the step's log carries the
+per-step summary and nothing else.
 
 ## Recommended workflow
 

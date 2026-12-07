@@ -10,7 +10,7 @@ A catalog of portable AI agent skills maintained by Phillarmonic.
 | `zensical`                | Create, configure, build, and troubleshoot Zensical sites.                                                        |
 | `zensical-glossary`       | Create and maintain rich glossary pages for Zensical sites.                                                       |
 | `common-stubs`            | Supply small, reusable starter files for common project conventions.                                              |
-| `drun`                    | Use when working with drun specs or xdrun automation: tasks, parameters, platforms, interpolation, CI, and hooks. |
+| `drun`                    | Add, change, run, or debug drun tasks and xdrun automation in `.drun/spec.drun`.                                  |
 | `graphify-docker`         | Run graphify and its MCP server through the phillarmonic/graphify-docker image.                                   |
 | `graphifyignore`          | Author and debug `.graphifyignore` files; scope a graphify corpus and manage LLM-free vs LLM phases.              |
 | `lspdev`                  | Verify LSP servers: inspect, check, scenario-test, snapshot, diff, proxy, replay, fuzz, and bench.                |

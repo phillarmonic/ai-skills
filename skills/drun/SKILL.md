@@ -1,21 +1,36 @@
 ---
 name: drun
 description: >-
-  Use when working with drun specs or xdrun automation: tasks, parameters,
-  call task argument passing, platforms, interpolation, built-in functions,
-  control flow and loops, environment detection, interactive confirm/prompt
-  input, semantic actions, tool provisioning, lifecycle hooks, CI, and hooks.
+  Drun is the automation language (spec files end in `.drun`, usually
+  `.drun/spec.drun`); `xdrun` is its CLI, so commands are `xdrun <task>`,
+  never `drun <task>`. Use whenever the user mentions drun, xdrun,
+  a drun spec, a drun file, a drun task, `.drun/spec.drun`, or anything under
+  `.drun/`; asks to add, create, edit, rename, remove, run, list, or debug a
+  task in drun or in the drun spec; types an `xdrun <task>` command; or asks
+  to add, change, or run a project task in a repository that has a `.drun/`
+  directory, whatever the command behind it. Covers writing tasks and steps
+  (`run`, `run ... attached`, `exec`, helper scripts), parameters,
+  `call task ... with`, interpolation, built-ins, control flow, platforms,
+  environment detection, confirm/prompt input, tool provisioning, lifecycle
+  hooks, CI mode, and setup-drun.
 metadata:
-  version: "1.0.2"
+  version: "1.0.4"
 ---
 
 # drun
 
-Use this skill when the task mentions drun, xdrun, `.drun/spec.drun`, task
-automation, or repository workflows implemented in drun.
+Use this skill the moment drun, xdrun, or a `.drun` path appears — the spec,
+its scripts, a command line — and for any request to add, change, or run a
+repository task, whatever the command behind it.
 
-Drun is a fluent automation DSL. The interpreter binary is `xdrun`
-("execute drun"). Prefer readable specs that make intent obvious at a glance.
+**Language vs. CLI.** Drun is a fluent automation language; its files end in
+`.drun` (the main one is `.drun/spec.drun`). `xdrun` ("execute drun") is the
+CLI that runs it. Write tasks in drun, run them with `xdrun`:
+
+- Right: `xdrun build`, `xdrun --list`, `xdrun --init`
+- Wrong: `drun build`, `drun --list`, "the xdrun file", "an xdrun spec"
+
+Prefer readable specs that make intent obvious at a glance.
 
 ## What to know first
 
@@ -69,6 +84,42 @@ per-step summary and nothing else.
    ends with a per-step verdict summary (`STEP=... STATUS=passed|failed`); see
    `references/ci-mode.md`.
 10. After editing a spec, run the narrowest relevant `xdrun` command to verify.
+
+## Adding or changing a task
+
+The most common request is a one-liner — "add a task that runs X" — so work it
+in this order:
+
+1. Read `.drun/spec.drun` and run `xdrun --list` before writing anything. Match
+   the naming, quoting, and narration style the spec already uses.
+2. Copy the shape of a nearby task (its `run` step, `requires tools:`, or
+   `call task`) instead of inventing a new structure.
+3. Give the task a `means "..."` sentence; add `step`/`info` only where they
+   tell the reader something they cannot see.
+4. Pick the step form by how the command behaves:
+
+   - Non-interactive command that exits on its own: `run "..."`.
+   - Anything that keeps the terminal — a program driven by keystrokes, a
+     long-running process, an interactive session: `run "..." attached`.
+   - A program the shell would mangle (odd quoting, no shell features wanted):
+     `exec "..."`.
+   - Shell logic longer than a line or two: a script in `.drun/scripts/*.sh`
+     called by a one-line `run`.
+
+5. Verify with the narrowest command: `xdrun <task> --dry-run` first, then a
+   real run when it is safe and terminates.
+6. Keep terminal-driven tasks out of `default` and out of `ci`. A task that
+   never hands the run back blocks it, so it belongs in its own task that the
+   person invokes directly.
+
+A task that needs the terminal typically looks like this:
+
+```drun
+task "dev" means "Run the project locally":
+  requires tools:
+    npm
+  run "npm run dev" attached
+```
 
 ## Calling tasks and passing arguments
 
@@ -186,8 +237,8 @@ Useful examples in the upstream repo:
 ## Running commands and interactivity
 
 `run "..."` executes detached from the terminal by default — no stdin, no TTY.
-If the command expects any interaction (prompts, confirmations, REPLs,
-watchers, shells, pagers), it must run in attached mode:
+If the command expects any interaction — keystrokes, prompts, a screen it
+paints, a session it holds open — it must run in attached mode:
 
 ```drun
 run "a shell command that will require interacting with" attached

@@ -1,19 +1,22 @@
 ---
 name: repertoire
 description: >-
-  Install, declare, update, remove, and troubleshoot portable AI agent skills
-  with the Repertoire CLI. Use when working with repertoire commands,
-  repertoire.yaml, repertoire.lock.json, .repertoire.yaml, skill catalogs,
-  project or global skill installation, multi-agent targets, bootstrap or sync
-  workflows, platform variants, managed hooks and project artifacts, catalog
-  ambiguity, managed-skill safety errors, local catalog overrides, repertoire
-  init, catalog init, repertoire show, --dry-run, loose catalogs, catalog
-  trust blocks, GPG commit and skill-digest signatures, manifest schema
-  validation, skill versions, installing from a repository URL or local path
-  without a catalog manifest, or authoring an efficient SKILL.md package with
+  Install, declare, update, remove, create, and troubleshoot portable AI agent
+  skills with the Repertoire CLI. Use whenever a request mentions Repertoire
+  or a skill it manages, even in passing: "a repertoire skill", "add this
+  skill to repertoire", "create a repertoire skill", "add it to my skills
+  repo", "publish to the catalog", "install/sync the skills", "why isn't
+  this skill installed". Also covers repertoire.yaml, repertoire.lock.json,
+  .repertoire.yaml, catalog manifests and adding skill entries, catalog init,
+  project or global installs, multi-agent targets, bootstrap and sync,
+  platform variants, managed hooks and artifacts, catalog ambiguity,
+  managed-skill safety errors, editing installed skills, local overrides, repertoire show, --dry-run,
+  loose catalogs, trust blocks, GPG and digest signatures, manifest schema
+  validation, skill versions (metadata.version bumps), installing from a URL
+  or local path, and authoring an efficient SKILL.md package with
   references, assets, and scripts.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Repertoire
@@ -391,6 +394,52 @@ Do not embed tokens, passwords, or other credentials in the catalog URL or any
 manifest. Repertoire delegates authentication to Git. Omit `--ref` to track the
 remote default branch; use a branch for updateable releases or a tag/full commit
 for an immutable catalog snapshot.
+
+## Add a skill to an existing catalog
+
+The common request: "create a repertoire skill", "add this skill to my
+skills repo". Work in the catalog checkout, not in an agent's skill folder.
+
+1. Read the catalog first: its `repertoire.yaml`, the README skill list, two
+   or three existing `SKILL.md` files, and `git log` for commit style. Match
+   what is there.
+2. Pick the key: kebab-case, owner-prefixed when the name is generic. Create
+   `skills/<key>/SKILL.md` with `name: <key>`, a `description` that says what
+   the skill does and when to trigger it (the Agent Skills limit is 1024
+   characters), and `metadata.version: "1.0.0"`. Put detail in
+   `references/` (see "Author an efficient skill").
+3. Add the entry under `catalog.skills` in `repertoire.yaml` with
+   `path: skills/<key>`, and add the skill to the README list if the catalog
+   keeps one.
+4. Validate the manifest (see "Validate and constrain a manifest") and test
+   the install with an override from a scratch `--project` worktree (see
+   "Test a catalog locally without pushing").
+5. Commit in the catalog repository. Push only when the user asks; consumers
+   pick the skill up with `repertoire update <catalog>` and
+   `repertoire add <key> --catalog <catalog>`.
+
+## Change a skill at its source
+
+Edit a managed skill in its catalog repository, never in the copy a harness
+loaded (`~/.claude/skills/<key>`, `.agents/skills/<key>`, `.codex/skills/…`
+and the like). Those copies are install output. Repertoire records their
+digest, so a hand edit marks the skill as locally modified: `update` and
+`install` then refuse to replace it (see "Handle safety failures"), the change
+never reaches other machines or targets, and the next forced update throws it
+away. The same applies to managed instruction and artifact files.
+
+To change a skill:
+
+1. Find its source with `repertoire show <key>` (catalog, ref, commit).
+2. Edit `SKILL.md` or its references in that catalog checkout, and bump
+   `metadata.version` (patch for wording and trigger tweaks, minor for new
+   guidance).
+3. Test from the checkout with an override, then commit; push when asked.
+4. Refresh installs with `repertoire update <key>`.
+
+If someone already edited an installed copy, carry the edit back to the
+source first, then let `update` replace the local copy. Don't `--force` over
+it before the change is saved somewhere.
 
 ## Validate and constrain a manifest
 

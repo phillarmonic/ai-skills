@@ -46,6 +46,13 @@ stubs:
       Merge the patterns from the supplied asset into the repository-root
       .gitignore. Preserve existing rules and comments, and avoid duplicate patterns.
       If .gitignore does not exist, create it from the asset.
+  php-gitignore:
+    description: Ignore php specific artifacts
+    path: assets/.gitignore-php
+    instructions: |
+      Merge the patterns from the supplied asset into the repository-root
+      .gitignore. Preserve existing rules and comments, and avoid duplicate patterns.
+      If .gitignore does not exist, create it from the asset.
   editorconfig-standard:
     description: Standard EditorConfig for new projects (UTF-8, LF, 4-space indent, 120 columns).
     path: assets/.editorconfig-standard

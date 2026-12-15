@@ -1,0 +1,47 @@
+### PHP template
+# Composer
+/vendor/
+composer.phar
+
+# Commit your application's lock file
+# https://getcomposer.org/doc/01-basic-usage.md#commit-your-composer-lock-file-to-version-control
+# You may choose to ignore a library lock file
+# https://getcomposer.org/doc/02-libraries.md#lock-file
+# composer.lock
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and runtime data
+*.log
+/cache/
+/tmp/
+/var/
+
+# PHPUnit / Pest
+.phpunit.result.cache
+.phpunit.cache/
+/coverage/
+
+# Static analysis and code style tools
+.php-cs-fixer.cache
+.phpstan.cache/
+.psalm/cache/
+
+# Build artifacts
+/build/
+/dist/
+*.phar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db

@@ -39,6 +39,14 @@ catalog:
             mode: markdown-section
     openobserve-investigate:
       path: skills/openobserve-investigate
+    parlando:
+      path: skills/parlando
+      instructions:
+        agents:
+          - id: parlando-guidance
+            source: skills/parlando/pointers/agents.md
+            destination: AGENTS.md
+            mode: markdown-section
     repertoire:
       path: skills/repertoire
     slidev:

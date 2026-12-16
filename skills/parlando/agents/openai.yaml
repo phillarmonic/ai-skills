@@ -1,0 +1,6 @@
+interface:
+  display_name: "parlando"
+  short_description: "Build Go LSP servers with the Parlando library"
+  default_prompt: >-
+    Use $parlando to build or extend this Go Language Server with Parlando,
+    wire typed handlers or feature providers, and verify the result with lspdev.

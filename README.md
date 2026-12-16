@@ -16,6 +16,7 @@ A catalog of portable AI agent skills maintained by Phillarmonic.
 | `lspdev`                  | Verify LSP servers: inspect, check, scenario-test, snapshot, diff, proxy, replay, fuzz, and bench.                |
 | `mcpdev`                  | Inspect, call, snapshot, diff, and scenario-test MCP servers; watch a rebuild without restarting your agent.       |
 | `openobserve-investigate` | Investigate logs, metrics, traces, incidents, and stream metadata through OpenObserve MCP or its HTTP API.        |
+| `parlando`                | Build Go LSP 3.17/3.18 servers with Parlando: handlers, providers, documents and edits.                           |
 | `slidev`                  | Build Slidev developer slide decks (vendored from upstream `slidevjs/slidev`, MIT).                               |
 
 ## Versioning skills
@@ -95,6 +96,22 @@ The skill carries the CLI contract — target selection, stdout/stderr rules, th
 and the `setup-mcpdev` GitHub Action — plus copyable `mcpdev.toml` profiles, smoke and error suites, and
 protocol/failure references. It also installs an `AGENTS.md` pointer so an agent reaches for `mcpdev` before
 hand-rolling a client.
+
+## Parlando
+
+[Parlando](https://phillarmonic.github.io/parlando-lsp/) is a Go toolkit for
+building LSP 3.17 and 3.18 servers. Install the skill in a Go repository that
+implements a language server:
+
+```shell
+repertoire add parlando --catalog phillarmonic
+```
+
+The skill covers the server runtime, typed and raw handlers, commands, the
+eight feature provider packages, immutable document snapshots and position
+encodings, workspace configuration and atomic edits, protocol profiles, and
+verification with Go tests and lspdev. It also installs an `AGENTS.md` pointer
+so an agent uses Parlando before hand-rolling JSON-RPC or LSP plumbing.
 
 ## OpenObserve investigation
 

@@ -2,15 +2,17 @@
 name: mcpdev
 description: >-
   Test MCP servers with the mcpdev CLI: connect over stdio or Streamable HTTP,
-  inspect tools/prompts/resources, call them, snapshot and semantically diff
-  the public interface, run YAML/JSON scenarios, and watch a rebuilding binary
-  without restarting an AI host. Use when a user has an MCP binary or --url,
-  mcpdev.toml profiles, inspect/call/prompt/read/snapshot/diff/test/watch,
-  --command argv, protocol auto/2025-11-25/2026-07-28, exit codes 2/10/20/30/40/60/70,
-  incomplete catalogs, CI interface regression, or phillarmonic/setup-mcpdev.
-  Do not use this skill to change mcpdev's own source tree or package layout.
+  inspect tools/prompts/resources, lint tool input schemas for strict clients,
+  call them, snapshot and semantically diff the public interface, run YAML/JSON
+  scenarios, and watch a rebuilding binary without restarting an AI host. Use
+  when a user has an MCP binary or --url, mcpdev.toml profiles,
+  inspect/lint/call/prompt/read/snapshot/diff/test/watch, --command argv,
+  protocol auto/2025-11-25/2026-07-28, exit codes 2/10/20/30/40/60/70,
+  incomplete catalogs, tool schema validation failures, CI interface
+  regression, or phillarmonic/setup-mcpdev. Do not use this skill to change
+  mcpdev's own source tree or package layout.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # mcpdev
@@ -80,9 +82,10 @@ are separate.
 
 Outputs are `version` (binary string, no `v` prefix), `path`, and `cache-hit`.
 The step fails when the installed binary reports a version other than the
-requested tag. Gate a committed baseline in the same job:
+requested tag. Gate schema strictness and a committed baseline in the same job:
 
 ```yaml
+- run: mcpdev lint --command ./bin/server
 - run: mcpdev diff testdata/mcpdev/baseline.json --command ./bin/server
 ```
 
@@ -104,6 +107,41 @@ mcpdev --format json --command ./bin/server inspect | jq '{ok, incomplete, proto
 `--name` keeps matching names/URIs and `--expand` adds input schemas in human
 output; neither rewrites collection status. `--max-bytes` bounds stdout bodies
 (default `65536`) while `--save` still writes the complete body.
+
+## Lint tool input schemas for strict clients
+
+`mcpdev lint` collects the tools catalog and checks every advertised
+`inputSchema` for shapes that strict MCP clients reject before any call runs.
+VS Code Copilot and strict providers reject the whole tool with errors such as
+`Failed to validate tool mcp_server_grpc: Error: tool parameters array type
+must have items`. Catch those before shipping:
+
+```bash
+mcpdev lint --command ./bin/server
+mcpdev --format json --command ./bin/server lint
+mcpdev lint --command ./bin/server --name grpc
+```
+
+Findings carry a stable code, the tool name, a JSON Pointer into `inputSchema`,
+and a message:
+
+| Code | Fix |
+| --- | --- |
+| `array_items_missing` | Add `items` to every `type: "array"` schema. |
+| `array_items_untyped` | Type `items` (`{"type":"string"}`, an object schema, or a typed `anyOf`/`oneOf`/`allOf`); `items: {}` is not enough. |
+| `schema_invalid` | Fix invalid JSON or a non-object `inputSchema`. |
+
+```json
+{"type":"array","items":{"type":"string"}}
+```
+
+`lint` walks properties, `$defs`, compositions, items, and other nested schema
+positions. It supports `--name` filtering, human output, and a deterministic
+JSON envelope (`result.tools`, `result.finding_count`, `result.findings`).
+Findings exit **30**; a clean catalog exits `0`; an incomplete tools walk exits
+**60** unless `--allow-incomplete`. If the installed binary predates `lint`,
+`mcpdev --help` omits it; use a newer build. See also
+<https://phillarmonic.github.io/mcpdev/reference/schema-lint/>.
 
 `--protocol auto` (default) probes `server/discover` (2026-07-28), then may
 fall back to `initialize` (2025-11-25). Pin `--protocol 2025-11-25` or
@@ -212,7 +250,7 @@ Do not point `--command` at the staging path while it is being written.
 | `2` | Bad flags, missing/conflicting target, invalid scenario or config |
 | `10` | Spawn, HTTP/TLS, connect timeout, child died before handshake |
 | `20` | Handshake/discover/JSON-RPC mismatch; stdio stdout was not JSON-RPC |
-| `30` | Scenario assertion, or `call --fail-on-tool-error` |
+| `30` | Scenario assertion, `call --fail-on-tool-error`, or `lint` findings |
 | `40` | Public interface changed (`diff` / watch `--exit-on-change`) |
 | `60` | Incomplete: pagination, discover skip/fail when needed, unevaluable assert, indeterminate diff |
 | `70` | Internal / cleanup |

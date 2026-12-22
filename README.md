@@ -14,7 +14,7 @@ A catalog of portable AI agent skills maintained by Phillarmonic.
 | `graphify-docker`         | Run graphify and its MCP server through the phillarmonic/graphify-docker image.                                   |
 | `graphifyignore`          | Author and debug `.graphifyignore` files; scope a graphify corpus and manage LLM-free vs LLM phases.              |
 | `lspdev`                  | Verify LSP servers: inspect, check, scenario-test, snapshot, diff, proxy, replay, fuzz, and bench.                |
-| `mcpdev`                  | Inspect, call, snapshot, diff, and scenario-test MCP servers; watch a rebuild without restarting your agent.       |
+| `mcpdev`                  | Inspect, lint tool schemas, call, snapshot, diff, and scenario-test MCP servers; watch a rebuild without restarting your agent. |
 | `openobserve-investigate` | Investigate logs, metrics, traces, incidents, and stream metadata through OpenObserve MCP or its HTTP API.        |
 | `parlando`                | Build Go LSP 3.17/3.18 servers with Parlando: handlers, providers, documents and edits.                           |
 | `slidev`                  | Build Slidev developer slide decks (vendored from upstream `slidevjs/slidev`, MIT).                               |
@@ -84,9 +84,9 @@ scenario, conformance, and troubleshooting references. It also installs an `AGEN
 
 ## mcpdev
 
-[mcpdev](https://phillarmonic.github.io/mcpdev/) is a command-line client for MCP servers: inspect, call, snapshot,
-diff, scenario-test, and watch a rebuild without restarting an AI harness. Install the skill in a repository that
-ships or tests an MCP server:
+[mcpdev](https://phillarmonic.github.io/mcpdev/) is a command-line client for MCP servers: inspect, lint tool input
+schemas for strict clients, call, snapshot, diff, scenario-test, and watch a rebuild without restarting an AI harness.
+Install the skill in a repository that ships or tests an MCP server:
 
 ```shell
 repertoire add mcpdev --catalog phillarmonic

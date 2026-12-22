@@ -2,21 +2,20 @@
 name: repertoire
 description: >-
   Install, declare, update, remove, create, and troubleshoot portable AI agent
-  skills with the Repertoire CLI. Use whenever a request mentions Repertoire
-  or a skill it manages, even in passing: "a repertoire skill", "add this
-  skill to repertoire", "create a repertoire skill", "add it to my skills
-  repo", "publish to the catalog", "install/sync the skills", "why isn't
-  this skill installed". Also covers repertoire.yaml, repertoire.lock.json,
-  .repertoire.yaml, catalog manifests and adding skill entries, catalog init,
-  project or global installs, multi-agent targets, bootstrap and sync,
-  platform variants, managed hooks and artifacts, catalog ambiguity,
-  managed-skill safety errors, editing installed skills, local overrides, repertoire show, --dry-run,
-  loose catalogs, trust blocks, GPG and digest signatures, manifest schema
-  validation, skill versions (metadata.version bumps), installing from a URL
-  or local path, and authoring an efficient SKILL.md package with
-  references, assets, and scripts.
+  skills with the Repertoire CLI. Use whenever Repertoire comes up, even in
+  passing, and whenever the work touches the skills an agent loads: finding,
+  adding, writing, editing, refreshing, sharing, or removing them; setting them
+  up on a new machine, project, CI job, or agent; keeping a team on the same
+  set; checking where one came from or whether it was edited; or working out
+  why one is missing, outdated, broken, or not loading. Also use it before
+  changing a skill catalog or files in an installed skills folder. Go by
+  intent, not exact wording. A user's "repertoire" is normally their catalogs
+  and installed skills, not the CLI. Covers repertoire.yaml, repertoire.lock.json,
+  .repertoire.yaml, private catalogs, project/global installs, agent targets,
+  bootstrap, sync, doctor, show, variants, hooks, overrides, loose catalogs,
+  trust and signatures, manifest validation, and URL/path installs.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Repertoire
@@ -541,6 +540,19 @@ Prefer `repertoire init` when you want the starter file without installing.
 
 ## Update, repair, and remove
 
+When the user wants their skills brought up to date, however they phrase it,
+run `update`. It refreshes the tracking catalogs itself. In a project whose
+`repertoire.yaml` declares skills, run `sync` as well:
+
+```bash
+repertoire update   # everything installed globally
+repertoire sync     # what this project declares
+```
+
+Use `repertoire catalog update` to refresh catalogs without touching installed
+skills. Leave the CLI itself alone unless the user asks to upgrade the tool;
+that is `repertoire --self-update`.
+
 ```bash
 repertoire update zensical
 repertoire update zensical,graphify
@@ -554,9 +566,11 @@ repertoire remove zensical
 repertoire remove zensical,graphify
 ```
 
-`update` refreshes tracking catalogs and reinstalls selected managed skills. A
-visible catalog name refreshes that catalog and stops; one list can mix both,
-and a name that is neither is an error.
+`catalog update` refreshes catalog caches. `update` refreshes tracking catalogs
+and reinstalls selected managed skills. A visible catalog name refreshes that
+catalog and stops; one list can mix both, and a name that is neither is an
+error. `sync` refreshes catalogs, then installs what the project's
+`repertoire.yaml` declares.
 `install` without a name repairs declared requirements from current catalog
 state. `remove` only removes content that Repertoire can verify it manages.
 
@@ -569,6 +583,23 @@ and a `REPERTOIRE.digest.asc` in every skill directory, including variants and
 loose-catalog skills. Overrides and local paths do not skip the check, and
 `--force` does not either. A failure leaves the lock unchanged. The shape,
 lock fingerprints, and how to sign are in `references/trust.md`.
+
+## Diagnose with doctor
+
+When a skill is missing, stale, duplicated, or not loading and the cause is
+unclear, start here. `doctor` audits the project and the global installation
+and suggests a remedy for each problem:
+
+```bash
+repertoire doctor
+repertoire doctor --fix
+```
+
+Plain `doctor` changes nothing. `--fix` reinstalls from the catalog cache and
+overwrites locally modified copies, so save any hand edits first (see "Change a
+skill at its source"). `--reset` reinstalls every managed artifact for the
+project, and `--reset --global` wipes all global Repertoire state without
+reinstalling anything. Run either only when the user asks for it.
 
 ## Handle safety failures
 

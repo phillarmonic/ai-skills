@@ -215,3 +215,36 @@ which the host sets from its own build. Set it before calling `cli.Run` so
 | `0` | Success, including a run with nothing to change and a differing entry that was kept. |
 | `1` | Run failed, such as a write error or a guidance command against a Spec with no embedded guidance tree. |
 | `2` | Usage error: unknown command, invalid flag, unknown `--harness`, empty list entry, or missing required host/agent. |
+
+## Manual round trip
+
+Prefer the Go test in `SKILL.md`. To exercise a built binary by hand, use a
+scratch `HOME` and `--root`, and clear every host relocation variable. Skip the
+skills and hooks lines when the binary does not route those commands.
+
+```sh
+scratch="$(mktemp -d)"
+bin="$(mktemp -d)"
+mkdir -p "$scratch/project" "$scratch/home"
+go build -o "$bin/mytool" .
+unset XDG_CONFIG_HOME APPDATA LOCALAPPDATA CLAUDE_CONFIG_DIR CODEX_HOME \
+  GROK_HOME KIMI_CODE_HOME KIRO_HOME COPILOT_HOME \
+  PRIME_AGENT_CODING_AGENT_DIR PI_CODING_AGENT_DIR OMP_PROFILE PI_PROFILE \
+  PI_CONFIG_DIR
+HOME="$scratch/home" "$bin/mytool" hosts
+HOME="$scratch/home" "$bin/mytool" install --host all --scope project --root "$scratch/project"
+HOME="$scratch/home" "$bin/mytool" install --host all --scope global --root "$scratch/home"
+HOME="$scratch/home" "$bin/mytool" install-guidance --root "$scratch/project"
+HOME="$scratch/home" "$bin/mytool" install-skills --agent all --scope project --root "$scratch/project"
+HOME="$scratch/home" "$bin/mytool" install-hooks --agent claude --scope project --root "$scratch/project"
+HOME="$scratch/home" "$bin/mytool" uninstall-hooks --agent claude --scope project --root "$scratch/project"
+HOME="$scratch/home" "$bin/mytool" uninstall-skills --agent all --scope project --root "$scratch/project"
+HOME="$scratch/home" "$bin/mytool" uninstall-guidance --root "$scratch/project"
+HOME="$scratch/home" "$bin/mytool" uninstall --host all --scope global --root "$scratch/home"
+HOME="$scratch/home" "$bin/mytool" uninstall --host all --scope project --root "$scratch/project"
+find "$scratch" -type f
+```
+
+`find` prints nothing after a clean round trip; empty directories may remain.
+Keep the binary outside the scratch tree. The temporary directories can then be
+deleted.

@@ -12,7 +12,7 @@ description: >-
   config mergers. Do not use for non-Go servers or for changing mcpinstall
   itself.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # mcpinstall
@@ -26,33 +26,44 @@ mcpinstall is a Go library and command wiring, not a standalone release. The
 host binary is the CLI: host entries launch your binary's stdio or HTTP mode,
 and the same binary handles install and uninstall.
 
-## Check and set up
+## Workflow
 
-Run `go version` first; the module needs Go 1.26.5 or newer. Check whether the
-project already depends on mcpinstall, then add it if needed:
+This file has the code, field list, and test for a normal integration. Read
+three things in the target project, then start editing:
+
+1. `go.mod`: the module path, Go version (1.26.5 or newer), and whether
+   mcpinstall is already required.
+2. The binary's `main.go`: how it dispatches arguments, how it reports its
+   version, and which arguments start the MCP server.
+3. Any existing MCP registration, such as `.mcp.json` or `opencode.json`: the
+   server key and launch arguments to reuse as `Name` and `Args`.
+
+Then add the dependency, create `guidance/`, add the `Spec` and routing, add the
+test, and update the project's CLI help and docs.
+
+Do not look for examples elsewhere. Skip other repositories, the home directory,
+the module cache, and any local mcpinstall checkout. If a symbol is unclear, run
+`go doc github.com/phillarmonic/mcpinstall Spec` or
+`go doc github.com/phillarmonic/mcpinstall/cli` after adding the dependency.
+Open a file under `references/` only for a host path, alias, or flag that is not
+covered here.
+
+Unless the user asks for more, ship host registration and guidance only. Leave
+`Skills` and `Hooks` unset, and do not route their commands.
 
 ```sh
-go list -m github.com/phillarmonic/mcpinstall
 go get github.com/phillarmonic/mcpinstall@latest
 ```
 
-For a local checkout, add a `replace` directive to `go.mod` instead and run
-`go mod tidy`:
+Run `go mod tidy` once the wiring below imports it.
 
-```text
-replace github.com/phillarmonic/mcpinstall => ../mcpinstall
-```
+Use a `replace` directive only when the user asks to build against a local
+checkout. Keep the existing server loop, and do not add a second config merger.
 
-Keep the change small: add the host wiring and an embedded `guidance/` tree
-beside the existing server loop. Do not replace the MCP implementation, add a
-second config merger, or edit files outside the server project without asking.
+## Wire the Spec and routing
 
-## Wire the Spec and cli.Run
-
-A host has three parts: the embedded guidance tree, a `Spec`, and
-`cli.Run(spec, args, stdout, stderr)`. Route host commands before the server
-loop, keep `cli.Run` returns as exit codes, and set `cli.Version` from your
-build.
+Put this in a new file beside `main.go`. `go:embed` cannot reach parent
+directories, so for `cmd/mytool/main.go` the tree is `cmd/mytool/guidance/`.
 
 ```go
 package main
@@ -60,45 +71,58 @@ package main
 import (
 	"embed"
 	"io"
-	"io/fs"
-	"os"
 
 	"github.com/phillarmonic/mcpinstall"
 	"github.com/phillarmonic/mcpinstall/cli"
 )
 
-const version = "0.1.0"
-
-//go:embed guidance/*
+//go:embed guidance/*.md
 var guidanceFS embed.FS
 
-func spec() mcpinstall.Spec {
+func installSpec() mcpinstall.Spec {
 	return mcpinstall.Spec{
 		Name:     "mytool",
 		Command:  "mytool",
+		Args:     []string{"mcp"}, // hosts run "mytool mcp"; omit if no arguments start the server
 		Program:  "mytool",
 		Marker:   "mytool",
-		Guidance: fs.FS(guidanceFS),
+		Guidance: guidanceFS,
 	}
 }
 
-func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+// runInstaller handles mcpinstall's commands. It reports false for any other
+// command, so the caller's own dispatch still runs.
+func runInstaller(args []string, stdout, stderr io.Writer) (int, bool) {
 	if len(args) == 0 {
-		return serve(stdin, stdout, stderr) // your existing MCP stdio loop
+		return 0, false
 	}
-	cli.Version = version
-	return cli.Run(spec(), args, stdout, stderr)
-}
-
-func main() {
-	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+	switch args[0] {
+	case cli.CommandInstall, cli.CommandUninstall,
+		cli.CommandInstallGuidance, cli.CommandUninstallGuidance,
+		cli.CommandGlobalGuidance, cli.CommandHosts:
+		return cli.Run(installSpec(), args, stdout, stderr), true
+	}
+	return 0, false
 }
 ```
 
-Use this routing when the server normally starts with no arguments. If the
-binary already has flags or subcommands, hand only the mcpinstall subcommands
-(`install`, `uninstall`, `install-guidance`, and the rest) to `cli.Run` so
-existing behavior stays intact.
+Call it before the existing dispatch:
+
+```go
+if code, ok := runInstaller(os.Args[1:], os.Stdout, os.Stderr); ok {
+	os.Exit(code)
+}
+```
+
+- Pass `args` with the command name still first; `cli.Run` reads it from
+  `args[0]`. It returns an exit code and never calls `os.Exit`.
+- If the binary already owns one of these names, stop and ask which should win.
+- Keep the binary's own `version` and `help`, and list the new commands in its
+  help. A binary without them can also route `cli.CommandVersion` and
+  `cli.CommandHelp`, after setting `cli.Version` from its build.
+- Add `cli.CommandInstallSkills`, `cli.CommandUninstallSkills`,
+  `cli.CommandInstallHooks`, `cli.CommandUninstallHooks`, or
+  `cli.CommandUninstallLegacy` only when the Spec sets the matching field.
 
 ### Spec fields
 
@@ -127,8 +151,10 @@ committing static tokens in `Headers`.
 
 ## Guidance tree
 
-Create at least one Markdown file per harness under `guidance/`. Filenames are
-the harness stems:
+Create one Markdown file for each harness you want to support. Keep each one
+short: say what the server is for, when to prefer its tools, and any safety
+rule. Use the same text in files that share a destination. Filenames are the
+harness stems:
 
 | File | Project destination | Global destination |
 | --- | --- | --- |
@@ -202,49 +228,90 @@ A host or event it does not support is skipped with a warning; only Claude Code
 has a project-level hook file, and `--scope project` skips global-only hook
 hosts. See [references/hosts.md](references/hosts.md#lifecycle-hooks).
 
-## Verify in a scratch root
+## Test the round trip
 
-Never test against a real home directory or project root, and never rely on a
-relocation variable pointing at real config. Build first, then run the round
-trip with a scratch `HOME` and `--root`, clearing every host relocation
-variable:
+Never test against a real home directory or project root. Add this test beside
+the wiring. It isolates `HOME`, clears every host relocation variable, installs
+to all hosts, and checks that uninstall leaves no files:
 
-```sh
-scratch="$(mktemp -d)"
-bin="$(mktemp -d)"
-mkdir -p "$scratch/project" "$scratch/home"
-go build -o "$bin/mytool" .
-unset XDG_CONFIG_HOME APPDATA LOCALAPPDATA CLAUDE_CONFIG_DIR CODEX_HOME \
-  GROK_HOME KIMI_CODE_HOME KIRO_HOME COPILOT_HOME \
-  PRIME_AGENT_CODING_AGENT_DIR PI_CODING_AGENT_DIR OMP_PROFILE PI_PROFILE \
-  PI_CONFIG_DIR
-HOME="$scratch/home" "$bin/mytool" hosts
-HOME="$scratch/home" "$bin/mytool" install --host all --scope project --root "$scratch/project"
-HOME="$scratch/home" "$bin/mytool" install --host all --scope global --root "$scratch/home"
-HOME="$scratch/home" "$bin/mytool" install-guidance --root "$scratch/project"
-HOME="$scratch/home" "$bin/mytool" install-skills --agent all --scope project --root "$scratch/project"
-HOME="$scratch/home" "$bin/mytool" install-hooks --agent claude --scope project --root "$scratch/project"
-HOME="$scratch/home" "$bin/mytool" uninstall-hooks --agent claude --scope project --root "$scratch/project"
-HOME="$scratch/home" "$bin/mytool" uninstall-skills --agent all --scope project --root "$scratch/project"
-HOME="$scratch/home" "$bin/mytool" uninstall-guidance --root "$scratch/project"
-HOME="$scratch/home" "$bin/mytool" uninstall --host all --scope global --root "$scratch/home"
-HOME="$scratch/home" "$bin/mytool" uninstall --host all --scope project --root "$scratch/project"
-find "$scratch" -type f
-rm -rf "$bin" "$scratch"
+```go
+package main
+
+import (
+	"bytes"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestInstallRoundTrip(t *testing.T) {
+	scratch := t.TempDir()
+	project, home := filepath.Join(scratch, "project"), filepath.Join(scratch, "home")
+	for _, dir := range []string{project, home} {
+		if err := os.MkdirAll(dir, 0o750); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{
+		"XDG_CONFIG_HOME", "APPDATA", "LOCALAPPDATA", "CLAUDE_CONFIG_DIR",
+		"CODEX_HOME", "GROK_HOME", "KIMI_CODE_HOME", "KIRO_HOME", "COPILOT_HOME",
+		"PRIME_AGENT_CODING_AGENT_DIR", "PI_CODING_AGENT_DIR", "OMP_PROFILE",
+		"PI_PROFILE", "PI_CONFIG_DIR",
+	} {
+		t.Setenv(name, "")
+	}
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+
+	run := func(args ...string) {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		code, ok := runInstaller(args, &stdout, &stderr)
+		if !ok || code != 0 {
+			t.Fatalf("%v: handled=%v code=%d\n%s%s", args, ok, code, &stdout, &stderr)
+		}
+	}
+	run("install", "--host", "all", "--scope", "project", "--root", project)
+	run("install", "--host", "all", "--scope", "global", "--root", home)
+	run("install-guidance", "--root", project)
+	run("global-guidance", "install", "--root", home)
+
+	entry, err := os.ReadFile(filepath.Join(project, ".mcp.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"mytool"`, `"mcp"`} { // server key and launch argument
+		if !bytes.Contains(entry, []byte(want)) {
+			t.Errorf(".mcp.json lacks %s:\n%s", want, entry)
+		}
+	}
+
+	run("global-guidance", "uninstall", "--root", home)
+	run("uninstall-guidance", "--root", project)
+	run("uninstall", "--host", "all", "--scope", "global", "--root", home)
+	run("uninstall", "--host", "all", "--scope", "project", "--root", project)
+
+	err = filepath.WalkDir(scratch, func(path string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			t.Errorf("left behind: %s", path)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
 ```
 
-`find` prints nothing after a clean round trip; empty directories may remain. Keep
-the built binary outside both scratch trees so it does not count as leftover.
-Use `--dry-run` to preview and `--format json` for a machine-readable
-`summary` counting `changed`, `differing`, `unchanged`, `skipped`, and
-`failed` hosts. Add `--force` only when you intend to overwrite a differing
-managed entry or an unmanaged same-named skill. Exit codes are `0` success,
-`1` failed run, and `2` usage error.
+If the project ships skills or hooks, add their install and uninstall commands
+to the test. Also check that an existing subcommand still reaches the binary's
+own dispatch. Then run the project's normal checks; installing never needs a
+running server. For a manual run of the built binary, follow
+[references/cli.md](references/cli.md#manual-round-trip).
 
-Add tests in the project that run the CLI against a `t.TempDir()` scratch root
-with those relocation variables cleared, and assert the tree is empty after
-uninstall. A live MCP smoke check with `mcpdev inspect` is useful when that
-client is available, but installing must never start the server.
+A differing entry is kept unless `--force` is passed. Exit codes are `0`
+success, `1` failed run, and `2` usage error.
 
 ## Pitfalls
 

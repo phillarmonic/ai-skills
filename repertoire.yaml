@@ -37,6 +37,14 @@ catalog:
             source: skills/mcpdev/pointers/agents.md
             destination: AGENTS.md
             mode: markdown-section
+    mcpinstall:
+      path: skills/mcpinstall
+      instructions:
+        agents:
+          - id: mcpinstall-guidance
+            source: skills/mcpinstall/pointers/agents.md
+            destination: AGENTS.md
+            mode: markdown-section
     openobserve-investigate:
       path: skills/openobserve-investigate
     parlando:

@@ -15,6 +15,7 @@ A catalog of portable AI agent skills maintained by Phillarmonic.
 | `graphifyignore`          | Author and debug `.graphifyignore` files; scope a graphify corpus and manage LLM-free vs LLM phases.              |
 | `lspdev`                  | Verify LSP servers: inspect, check, scenario-test, snapshot, diff, proxy, replay, fuzz, and bench.                |
 | `mcpdev`                  | Inspect, lint tool schemas, call, snapshot, diff, and scenario-test MCP servers; watch a rebuild without restarting your agent. |
+| `mcpinstall`              | Add install commands, host configuration, agent guidance, skills, and hooks to a Go MCP server with one Spec. |
 | `openobserve-investigate` | Investigate logs, metrics, traces, incidents, and stream metadata through OpenObserve MCP or its HTTP API.        |
 | `parlando`                | Build Go LSP 3.17/3.18 servers with Parlando: handlers, providers, documents and edits.                           |
 | `slidev`                  | Build Slidev developer slide decks (vendored from upstream `slidevjs/slidev`, MIT).                               |
@@ -96,6 +97,24 @@ The skill carries the CLI contract — target selection, stdout/stderr rules, th
 and the `setup-mcpdev` GitHub Action — plus copyable `mcpdev.toml` profiles, smoke and error suites, and
 protocol/failure references. It also installs an `AGENTS.md` pointer so an agent reaches for `mcpdev` before
 hand-rolling a client.
+
+## mcpinstall
+
+[mcpinstall](https://phillarmonic.github.io/mcpinstall/) is a Go library and CLI that
+gives a stdio or HTTP MCP server install and uninstall commands for agent
+hosts. One `mcpinstall.Spec` writes host configuration, agent guidance, Agent
+Skills, and lifecycle hooks. Install the skill in a Go repository that ships an
+MCP server:
+
+```shell
+repertoire add mcpinstall --catalog phillarmonic
+```
+
+The skill covers the `Spec`, `cli.Run` wiring, embedded guidance filenames,
+skills and hooks, scratch-root verification with host relocation variables
+cleared, and the host and CLI references. It also installs an `AGENTS.md`
+pointer so an agent reaches for `mcpinstall` before hand-rolling per-host config
+mergers.
 
 ## Parlando
 

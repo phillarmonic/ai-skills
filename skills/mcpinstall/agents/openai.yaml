@@ -1,0 +1,7 @@
+interface:
+  display_name: "mcpinstall"
+  short_description: "Give Go MCP servers install commands for agent hosts"
+  default_prompt: >-
+    Use $mcpinstall to add install, uninstall, guidance, skills, and hooks to
+    this Go MCP server with one Spec and cli.Run, then verify the round trip in
+    a scratch root.

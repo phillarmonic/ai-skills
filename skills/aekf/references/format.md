@@ -6,6 +6,20 @@ records, journals, staleness, trust, validation, and compaction. The full
 specification is `SPECIFICATION.md` in `phillarmonic/aekf`; `AEKF.compact.md` is
 its compact machine-facing form.
 
+## Contents
+
+- [Syntax and encoding](#syntax-and-encoding)
+- [Format version](#format-version)
+- [Identifiers](#identifiers)
+- [Directives](#directives)
+- [Canonical records](#canonical-records)
+- [Trailing metadata](#trailing-metadata)
+- [References, terse actions, inherited locations](#references-terse-actions-inherited-locations)
+- [Journals and merge](#journals-and-merge)
+- [Staleness](#staleness)
+- [Trust and verification](#trust-and-verification)
+- [Validation and compaction](#validation-and-compaction)
+
 ## Syntax and encoding
 
 - One record per line. Fields are separated by unescaped `|`; the first field

@@ -1,16 +1,19 @@
 ---
 name: aekf
 description: >-
-  Install, configure, and use AEKF (Agent Exploration Knowledge Format), the
-  append-only agent memory and Go toolset that flags stale claims from Git pins,
-  SHA-256 file fingerprints, and expiry deadlines. Use when working with `.aekf`
-  files, `aekf` or `aekf-mcp`, per-agent journals, claims and evidence, context
-  packs, the SQLite catalog, semantic query or embeddings, trust tiers and
-  verification, or OKF export and import; also use when an agent should recall
-  prior explorations, record what it learned, or check whether notes are still
-  fresh before reuse.
+  AEKF (Agent Exploration Knowledge Format), Phillarmonic's append-only agent
+  memory and Go toolset. Load first, before searching the repository or the web,
+  whenever AEKF comes up, even in passing or as a dependency: adding, upgrading,
+  or importing the Go module, fetching it in Docker or CI builds, or asking what
+  it is or where it lives. Also use when an agent should recall prior
+  explorations, record what it learned, or check whether notes are still fresh
+  before reuse. Go by intent, not exact wording. Covers installing `aekf` and
+  `aekf-mcp`, `.aekf` files, per-agent journals, claims and evidence, staleness
+  from Git pins, SHA-256 fingerprints and expiry, context packs, the SQLite
+  catalog, semantic query, trust tiers and verification, and OKF export and
+  import.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # AEKF
@@ -84,6 +87,19 @@ Before exploring code or files for a question, query AEKF memory first: call the
 Append new observations, actions, and claims to your own per-agent journal; never rewrite an existing line. Corrections append new superseding records.
 Never record a human verification on a person's behalf. A `human:` `verifies` edge needs the named person's actual review, and `aekf-mcp` refuses it unless started with `-allow-human-verification`.
 ```
+
+## Depend on AEKF from another project
+
+The repository and Go module are public. Import `github.com/phillarmonic/aekf`
+and fetch it like any other public module:
+
+```sh
+go get github.com/phillarmonic/aekf@latest
+```
+
+AEKF needs no SSH key, access token, `GOPRIVATE` entry, or Git `insteadOf`
+rewrite, locally or in Docker and CI builds. When removing such setup from a
+project, first check that no other private module or build step still uses it.
 
 ## Core memory loop
 

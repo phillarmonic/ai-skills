@@ -5,6 +5,14 @@ catalog:
   name: phillarmonic
   description: Portable AI agent skills maintained by Phillarmonic
   skills:
+    aekf:
+      path: skills/aekf
+      instructions:
+        agents:
+          - id: aekf-guidance
+            source: skills/aekf/pointers/agents.md
+            destination: AGENTS.md
+            mode: markdown-section
     ai-memory:
       path: skills/ai-memory
     common-stubs:

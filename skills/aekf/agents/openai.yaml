@@ -1,0 +1,6 @@
+interface:
+  display_name: "aekf"
+  short_description: "Append-only agent memory that flags stale claims"
+  default_prompt: >-
+    Use $aekf to set up AEKF memory, query prior explorations, append journal
+    records, check freshness and trust, and export or import OKF knowledge.

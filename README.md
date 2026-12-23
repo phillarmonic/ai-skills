@@ -6,6 +6,7 @@ A catalog of portable AI agent skills maintained by Phillarmonic.
 
 | Skill                     | Description                                                                                                       |
 |---------------------------|-------------------------------------------------------------------------------------------------------------------|
+| `aekf`                    | Install, configure, and use AEKF append-only agent memory with staleness checks.                                  |
 | `repertoire`              | Install, update, sync, and manage portable AI agent skills and catalogs with Repertoire.                          |
 | `zensical`                | Create, configure, build, and troubleshoot Zensical sites.                                                        |
 | `zensical-glossary`       | Create and maintain rich glossary pages for Zensical sites.                                                       |
@@ -63,6 +64,24 @@ pairs; repeatable `--override name=path` flags win over environment values.
 return to the hosted catalog.
 
 Every listed path must be contained in this repository and contain an Agent Skills-compatible `SKILL.md`.
+
+## AEKF
+
+[AEKF](https://phillarmonic.github.io/aekf/) is an append-only format and Go
+toolset for coding agents: record what was explored, link claims to source files
+with SHA-256 fingerprints and optional Git pins, and flag stale notes before
+reuse. Install the skill in a repository that gives coding agents persistent
+memory:
+
+```shell
+repertoire add aekf --catalog phillarmonic
+```
+
+The skill covers CLI and MCP setup, per-agent journals, evidence and claims,
+freshness and trust, merging and context packs, the derived SQLite catalog and
+semantic querying, and OKF v0.3 export and import. It also installs an
+`AGENTS.md` pointer so an agent queries AEKF memory before exploring and never
+rewrites an existing journal line.
 
 ## lspdev
 

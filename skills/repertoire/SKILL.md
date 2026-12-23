@@ -15,7 +15,7 @@ description: >-
   bootstrap, sync, doctor, show, variants, hooks, overrides, loose catalogs,
   trust and signatures, manifest validation, and URL/path installs.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Repertoire
@@ -242,6 +242,12 @@ repertoire catalog update company,local
 Private catalog authentication belongs in normal Git credential helpers or SSH
 agents, never in manifests. An explicit registration named `phillarmonic`
 overrides the built-in source and is useful for local catalog development.
+
+From Repertoire 1.14.0, each cached remote clone is keyed by catalog name plus
+a short hash of the normalized source, so two projects that register different
+repositories under the same catalog name get separate clones. A name-only clone
+from an earlier release is reused only when its Git origin matches the
+registered source.
 
 Before removing a catalog, check whether installed or declared skills still
 reference it:
@@ -531,10 +537,27 @@ If `.repertoire.yaml` is missing, `bootstrap` creates a starter that lists every
 built-in `phillarmonic` skill with source-qualified IDs and `scope: global`, then
 installs them. `sync` does not create a missing file. Omitted `scope` defaults
 to `global`. Use `scope: project` only when the skill should be installed inside
-the Git worktree. `bootstrap` installs or repairs declared copies using current
-catalog state. Run `repertoire sync` when catalogs should be refreshed before
-synchronizing the bootstrap declarations. Removing a declaration does not
-uninstall an existing skill; use `repertoire remove <skill>` explicitly.
+the Git worktree.
+
+From Repertoire 1.14.0, `bootstrap` and `install` install each existing
+project-scope entry at the catalog commit recorded in `repertoire.lock.json`,
+check the resolved content digest against the lock, and refuse a mismatch
+naming both digests. An entry with no lock record, or one whose catalog
+`source` or `ref` changed in the manifest, resolves the manifest ref and
+records that commit; local paths and `--override` checkouts always read their
+current content. Only `sync`, `update`, and `add` move a locked commit: run
+`repertoire sync` to refresh tracking catalogs and accept current commits.
+`bootstrap` does not refresh catalogs; it clones or fetches only when it needs
+a catalog or locked commit it does not have locally. Because a `scope: global`
+skill is recorded in the per-machine global lock, the committed project lock
+cannot pin it on another machine; a fresh machine resolves the current ref for
+it on first bootstrap. Removing a declaration does not uninstall an existing
+skill; use `repertoire remove <skill>` explicitly.
+
+A project lock works in a clone at another path: recorded locations and
+artifact destinations are read relative to the current Git root, relative
+paths are read relative to the checkout, and locks still write absolute paths
+so older releases can read them.
 
 Prefer `repertoire init` when you want the starter file without installing.
 
@@ -570,9 +593,15 @@ repertoire remove zensical,graphify
 and reinstalls selected managed skills. A visible catalog name refreshes that
 catalog and stops; one list can mix both, and a name that is neither is an
 error. `sync` refreshes catalogs, then installs what the project's
-`repertoire.yaml` declares.
-`install` without a name repairs declared requirements from current catalog
-state. `remove` only removes content that Repertoire can verify it manages.
+`repertoire.yaml` declares and records the current commits in the lock.
+`install` without a name repairs declared requirements from the locked commit
+(or the current ref for an entry with no lock record). Reinstalling a skill
+with fewer targets than the lock records removes the dropped target's managed
+copy and command file after checking its digest; an edited dropped copy is
+refused unless `--force` is passed, and a directory shared with a kept target
+is kept. `doctor` reports a leftover copy that matches the locked digest at a
+target the lock no longer lists without deleting it. `remove` only removes
+content that Repertoire can verify it manages.
 
 ## Trust a catalog
 
@@ -581,8 +610,12 @@ sign that catalog. Registrations without one do not invoke `gpg`. When it is
 present, `add`, `install`, `update`, and `bootstrap` require a signed commit
 and a `REPERTOIRE.digest.asc` in every skill directory, including variants and
 loose-catalog skills. Overrides and local paths do not skip the check, and
-`--force` does not either. A failure leaves the lock unchanged. The shape,
-lock fingerprints, and how to sign are in `references/trust.md`.
+`--force` does not either. A failure leaves the lock unchanged. From Repertoire
+1.14.0, `doctor --fix` also verifies the catalog commit and skill digest
+signatures and refuses a skill whose signature fails, leaving its files and
+lock entry unchanged; a repair resolves at the locked commit and records
+commit, version, digest and fingerprints together. The shape, lock
+fingerprints, and how to sign are in `references/trust.md`.
 
 ## Diagnose with doctor
 
@@ -595,16 +628,25 @@ repertoire doctor
 repertoire doctor --fix
 ```
 
-Plain `doctor` changes nothing. `--fix` reinstalls from the catalog cache and
-overwrites locally modified copies, so save any hand edits first (see "Change a
-skill at its source"). `--reset` reinstalls every managed artifact for the
-project, and `--reset --global` wipes all global Repertoire state without
-reinstalling anything. Run either only when the user asks for it.
+Plain `doctor` changes nothing. `--fix` reinstalls from the catalog cache at
+the commit recorded in the lock and overwrites locally modified copies, so save
+any hand edits first (see "Change a skill at its source"). From Repertoire
+1.14.0, `--reset` removes every managed artifact for the project, including
+command files and managed sections, and `--reset --global` removes every global
+skill, command file, and recorded project pointer, wipes the global
+configuration and clears the catalog cache without reinstalling anything. Both
+keep text outside managed markers in files such as `AGENTS.md` and remove every
+file recorded in the lock, so a fresh install succeeds without `--force`
+immediately afterwards. Run either only when the user asks for it.
 
 ## Handle safety failures
 
 Repertoire tracks catalog source, commit, digest, targets, and installed
-locations. If a target is unmanaged or locally modified, inspect it
+locations. From Repertoire 1.14.0, the content digest normalizes permission
+bits, so one commit has the same digest under any umask; a lock recording an
+older raw-permission digest is still accepted when checking an installed copy,
+and the next lock write records the canonical digest. If a target is unmanaged
+or locally modified, inspect it
 (`repertoire show <skill>`) and prefer `--dry-run` before using `--force`.
 Never discard local changes merely to make a command pass.
 
